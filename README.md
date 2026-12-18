@@ -9,6 +9,7 @@
 <br/>
 
 [![Version](https://img.shields.io/badge/Version-3.9-E9B949?style=for-the-badge&logo=android&logoColor=08080C)](releases/NA-ip-tv-v3.9.apk)
+[![Website](https://img.shields.io/badge/Website-Live%20on%20Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=08080C)](https://na-ip-tv-app.web.app)
 [![Platform](https://img.shields.io/badge/Android-8.0%2B%20(TV%20%26%20Mobile)-25233D?style=for-the-badge&logo=androidtv&logoColor=white)](releases/NA-ip-tv-v3.9.apk)
 [![Player](https://img.shields.io/badge/Player-Media3%20ExoPlayer-6366F1?style=for-the-badge)](app/build.gradle)
 [![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
@@ -26,8 +27,9 @@ One **universal APK (~1.6 MB)** works on both **Android TV / Google TV / Fire TV
 
 | Platform | Direct Download | Notes |
 |---|---|---|
-| **Android TV / Google TV / Fire TV** | [**Download NA-ip-tv-v3.9.apk**](https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.9.apk) | Left Navigation Rail, Hero Focus Strip, Remote `CH+/CH-` & `0-9` Zapping |
-| **Android Mobile & Tablet** | [**Download NA-ip-tv-v3.9.apk**](https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.9.apk) | Bottom Navigation Bar, 2-Column Grid, Auto-Landscape Fullscreen Player |
+| **Android TV / Google TV / Fire TV** | [**Download NA-ip-tv-v3.9.apk**](https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.9.apk) | Left Navigation Rail, Mini-TV Corner Preview, Remote `CH+/CH-` & `0-9` Zapping |
+| **Android Mobile & Tablet** | [**Download NA-ip-tv-v3.9.apk**](https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.9.apk) | Frosted Bottom Bar, PiP, Pinch-to-Zoom, Swipe Brightness/Volume, Screen Lock |
+| **Web Landing & Browser Player** | [**Open na-ip-tv-app.web.app**](https://na-ip-tv-app.web.app) | Live browser streaming (`hls.js`), EPG preview & direct APK download ([`index.html`](index.html)) |
 
 </div>
 
@@ -75,15 +77,16 @@ flowchart LR
 
 ## Key Features
 
-- **Zero External Players Required:** Powered by **AndroidX Media3 ExoPlayer** (`1.4.1`) with HLS (`media3-exoplayer-hls`), buffering spinner, aspect ratio toggle (`Fit` / `Fill`), and automatic retry on brief stream drops.
+- **Zero External Players Required:** Powered by **AndroidX Media3 ExoPlayer** (`1.4.1`) with HLS (`media3-exoplayer-hls`), buffering spinner, **Fit / Fill / Stretch** aspect modes, live resolution OSD, and automatic retry on brief stream drops.
 - **TV Remote Friendly:**
-  - `CH+ / CH-` or `Up / Down` to zap channels during playback
+  - `CH+ / CH-` or `Up / Down` to zap channels during playback; `Play/Pause` and `Mute` keys supported
   - `OK` or `Left` to open the translucent **Mini Channel Guide** over video
+  - `Back` once during playback shrinks into **Mini-TV corner preview** while browsing
   - `0–9` number keys to jump straight to any channel number
   - Hold `OK` on any card to **Favorite** or **Hide** a channel
-- **Mobile Friendly:** Auto-rotates to landscape fullscreen during playback with on-screen **Prev**, **Channels**, **Fit/Fill**, **Next**, and **Exit** controls.
-- **Auto-Location & Multi-Region:** Detects coarse country/state via `ipapi.co` (with `TimeZone` fallback) or lets you switch between **Tamil, India, Malayalam, Telugu, Kannada, Hindi, English, Malaysia, Singapore, Sri Lanka, UK, and USA**.
-- **Custom Dark-Glass Overlays:** Branded in-app PIN pad (`0000`), Search, Region Picker, and Settings.
+- **Mobile Friendly:** Auto-rotates to landscape fullscreen with **Picture-in-Picture (`PiP`)**, **Pinch-to-Zoom**, **Swipe Brightness/Volume**, **Touch Screen Lock**, **Background Audio (`Bg: ON`)**, and **Audio/Subtitles** track selector.
+- **Smart Playlists & Backup:** **Auto-Location** (`ipapi.co` + `TimeZone`), **24-hour background playlist auto-sync**, **Auto-Hide Dead Streams**, **Custom M3U URL**, **Export / Import Backup** (`NA-ip-tv-backup.json`), and **In-App Auto-Update** (`version.json`).
+- **Kids Safety:** Dedicated **Kids** profile with **Watch Timer** and **Kids Bedtime Lock** (`9 PM–7 AM` / `10 PM–6 AM`).
 
 ---
 
