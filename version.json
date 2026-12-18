@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "3.6",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.6.apk",
-  "notes": "Home tab with Hero banner and horizontal category rails now opens by default."
+  "versionCode": 10,
+  "versionName": "3.7",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.7.apk",
+  "notes": "Fixed splash screen text clipping on mobile and TV."
 }

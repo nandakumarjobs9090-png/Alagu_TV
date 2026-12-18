@@ -354,6 +354,7 @@ public class MainActivity extends Activity {
         LinearLayout center = new LinearLayout(this);
         center.setOrientation(LinearLayout.VERTICAL);
         center.setGravity(Gravity.CENTER);
+        center.setPadding(dp(24), 0, dp(24), 0);
 
         ImageView icon = new ImageView(this);
         icon.setImageResource(R.drawable.app_icon);
@@ -369,24 +370,28 @@ public class MainActivity extends Activity {
         word.setTextColor(Color.parseColor("#E9B949"));
         word.setTextSize(34);
         word.setTypeface(Typeface.DEFAULT_BOLD);
+        word.setSingleLine(true);
         word.setGravity(Gravity.CENTER);
         word.setAlpha(0f);
         word.setTranslationY(dp(18));
-        center.addView(word);
+        center.addView(word, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView tag = new TextView(this);
         tag.setText("STREAM  •  WITHOUT  LIMITS");
         tag.setTextColor(TEXT_MUTED);
-        tag.setTextSize(13);
-        tag.setLetterSpacing(0.26f);
+        tag.setTextSize(isPhoneDevice ? 11 : 13);
+        tag.setLetterSpacing(0.18f);
+        tag.setSingleLine(true);
         tag.setGravity(Gravity.CENTER);
         tag.setAlpha(0f);
         tag.setTranslationY(dp(14));
         tag.setPadding(0, dp(8), 0, 0);
-        center.addView(tag);
+        center.addView(tag, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         FrameLayout.LayoutParams cLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         cLp.gravity = Gravity.CENTER;
         splash.addView(center, cLp);
         rootStack.addView(splash);
