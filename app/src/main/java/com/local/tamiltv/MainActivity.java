@@ -574,7 +574,7 @@ public class MainActivity extends Activity {
 
         tvRail.addView(makeRailButton("Home", v -> {
             searchQuery = "";
-            selectCategory(activeCategories.length > 1 ? activeCategories[1] : "All", null);
+            selectCategory("Home", null);
         }));
         tvRail.addView(makeRailButton("Favorites", v -> selectCategory("Favorites", null)));
         tvRail.addView(makeRailButton("Recent", v -> selectCategory("Recent", null)));
@@ -794,7 +794,7 @@ public class MainActivity extends Activity {
         phoneBottomBar.setPadding(dp(8), dp(8), dp(8), dp(18));
         phoneBottomBar.addView(makeBottomTab("Home", v -> {
             searchQuery = "";
-            selectCategory(activeCategories.length > 1 ? activeCategories[1] : "All", null);
+            selectCategory("Home", null);
         }));
         phoneBottomBar.addView(makeBottomTab("Favorites", v -> selectCategory("Favorites", null)));
         phoneBottomBar.addView(makeBottomTab("Recent", v -> selectCategory("Recent", null)));
@@ -1173,7 +1173,7 @@ public class MainActivity extends Activity {
         railTitles.clear();
         railLists.clear();
         for (String cat : activeCategories) {
-            if ("All".equals(cat)) continue;
+            if ("Home".equals(cat)) continue;
             List<Channel> list = new ArrayList<>();
             if ("Recent".equals(cat)) {
                 for (String u : recentUrls) {
@@ -1244,11 +1244,11 @@ public class MainActivity extends Activity {
         searchQuery = "";
 
         if (p == Profile.GRANDPARENTS) {
-            activeCategories = new String[]{"Favorites", "Entertainment", "News", "Religious", "Music", "Recent", "All"};
+            activeCategories = new String[]{"Home", "Favorites", "Entertainment", "News", "Religious", "Music", "Recent"};
         } else if (p == Profile.KIDS) {
-            activeCategories = new String[]{"Favorites", "Kids", "Family & Science", "Music", "Recent", "All"};
+            activeCategories = new String[]{"Home", "Favorites", "Kids", "Family & Science", "Music", "Recent"};
         } else {
-            activeCategories = new String[]{"Favorites", "Entertainment", "Movies", "Sports", "News", "Music", "Other", "Recent", "All"};
+            activeCategories = new String[]{"Home", "Favorites", "Entertainment", "Movies", "Sports", "News", "Music", "Other", "Recent"};
         }
         rebuildCategoryTabs();
 
@@ -1980,12 +1980,11 @@ public class MainActivity extends Activity {
 
     private void refreshTabsAndSelection() {
         updateTabLabels();
-        String defaultCat = favorites.isEmpty() ? activeCategories[1] : "Favorites";
-        String startCat = prefs.getString("cat_" + activeProfile.id, defaultCat);
-        if ("Favorites".equals(startCat) && favorites.isEmpty()) startCat = activeCategories[1];
+        String startCat = prefs.getString("cat_" + activeProfile.id, "Home");
+        if ("Favorites".equals(startCat) && favorites.isEmpty()) startCat = "Home";
         boolean valid = false;
         for (String c : activeCategories) if (c.equals(startCat)) valid = true;
-        if (!valid) startCat = activeCategories[1];
+        if (!valid) startCat = "Home";
         selectCategory(startCat, prefs.getString("url_" + activeProfile.id, null));
     }
 
@@ -2062,7 +2061,7 @@ public class MainActivity extends Activity {
     }
 
     private int countCategory(String cat) {
-        if ("All".equals(cat)) return allChannels.size();
+        if ("Home".equals(cat)) return allChannels.size();
         if ("Recent".equals(cat)) {
             int r = 0;
             for (Channel ch : allChannels) if (recentUrls.contains(ch.url)) r++;
@@ -2083,7 +2082,7 @@ public class MainActivity extends Activity {
             int count = countCategory(cat);
             tabButtons.get(i).setText(cat + " (" + count + ")");
             tabButtons.get(i).setVisibility(
-                    ("All".equals(cat) || "Favorites".equals(cat) || count > 0) ? View.VISIBLE : View.GONE);
+                    ("Home".equals(cat) || "Favorites".equals(cat) || count > 0) ? View.VISIBLE : View.GONE);
         }
     }
 
@@ -2102,7 +2101,7 @@ public class MainActivity extends Activity {
             }
         } else {
             for (Channel ch : allChannels) {
-                boolean inCat = "All".equals(cat)
+                boolean inCat = "Home".equals(cat)
                         || ("Favorites".equals(cat) && favorites.contains(ch.url))
                         || cat.equals(ch.category);
                 if (inCat && (q.isEmpty() || ch.name.toLowerCase(Locale.ROOT).contains(q))) {
@@ -2121,7 +2120,7 @@ public class MainActivity extends Activity {
         }
         selectedPos = targetPos;
         channelAdapter.notifyDataSetChanged();
-        boolean showHomeRails = "All".equals(cat) && q.isEmpty();
+        boolean showHomeRails = "Home".equals(cat) && q.isEmpty();
         if (showHomeRails) {
             buildHomeRails();
             heroCard.setVisibility(View.VISIBLE);
