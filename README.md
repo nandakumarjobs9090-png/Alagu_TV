@@ -1,58 +1,119 @@
-# NA-ip tv — Stream Without Limits
+<div align="center">
 
-A lightweight, standalone Android TV & Android Mobile IPTV application built with **AndroidX Media3 (ExoPlayer)** and **RecyclerView**, designed for effortless family viewing with dedicated **Grandparents**, **Kids**, and **Adults** profiles.
+<img src="docs/assets/na-ip-tv-logo-dark.svg" alt="NA-ip tv — Stream Without Limits" width="520">
+
+<br/>
+
+<img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=20&duration=3000&pause=1000&color=E9B949&center=true&vCenter=true&width=640&lines=Standalone+Android+TV+%26+Mobile+IPTV+App;Built-in+Media3+ExoPlayer+%E2%80%A2+Zero+External+Players;Grandparents+%E2%80%A2+Kids+%E2%80%A2+Adults+Family+Profiles;100%25+Free+%E2%80%A2+No+Ads+%E2%80%A2+No+Tracking" alt="Animated Tagline" />
+
+<br/>
+
+[![Version](https://img.shields.io/badge/Version-3.0-E9B949?style=for-the-badge&logo=android&logoColor=08080C)](releases/NA-ip-tv-v3.0.apk)
+[![Platform](https://img.shields.io/badge/Android-8.0%2B%20(TV%20%26%20Mobile)-25233D?style=for-the-badge&logo=androidtv&logoColor=white)](releases/NA-ip-tv-v3.0.apk)
+[![Player](https://img.shields.io/badge/Player-Media3%20ExoPlayer-6366F1?style=for-the-badge)](app/build.gradle)
+[![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
+[![Privacy](https://img.shields.io/badge/Privacy-Zero%20Tracking-0EA5E9?style=for-the-badge)](PRIVACY.md)
+
+</div>
+
+---
+
+## Download App (Android TV & Android Mobile)
+
+One **universal APK (~1.6 MB)** works on both **Android TV / Google TV / Fire TV** and **Android Phones / Tablets** (Android 8.0+, API 26+):
+
+<div align="center">
+
+| Platform | Direct Download | Notes |
+|---|---|---|
+| **Android TV / Google TV / Fire TV** | [**Download NA-ip-tv-v3.0.apk**](https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.0.apk) | Left Navigation Rail, Hero Focus Strip, Remote `CH+/CH-` & `0-9` Zapping |
+| **Android Mobile & Tablet** | [**Download NA-ip-tv-v3.0.apk**](https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.0.apk) | Bottom Navigation Bar, 2-Column Grid, Auto-Landscape Fullscreen Player |
+
+</div>
+
+---
+
+## Live Screenshots
+
+<div align="center">
+
+| Android TV (`1920x1080`) | Android Mobile (`Portrait`) |
+| :---: | :---: |
+| <img src="docs/screenshots/tv-home.png" alt="NA-ip tv on Android TV" width="540"/> | <img src="docs/screenshots/phone-home.png" alt="NA-ip tv on Android Mobile" width="240"/> |
+
+</div>
+
+---
+
+## Three Family Profiles
+
+Every profile keeps its own **Favorites**, **Recently Watched**, **Hidden Channels**, **Last-Watched Channel**, **Text Size**, **Lock Mode**, and **Sleep / Watch Limit**:
+
+| Profile | Focus | Default Layout | Safety & Timers |
+| :--- | :--- | :--- | :--- |
+| **Grandparents** | Local language (`Tamil` via auto-location), News & Devotional | Extra-large text, 3-column grid, Gold accent (`#E9B949`) | Lock Mode **ON** (`PIN: 0000`) |
+| **Kids** | Combines **Kids**, **Family & Science**, and **Music** (Tamil + India + English) | Large cards, Green accent (`#22C55E`) | **60-min** watch timer + PIN required to exit Kids Mode |
+| **Adults** | **Entertainment**, **Movies**, **Sports**, **News**, **Music** (India & World) | 4-column grid, Indigo accent (`#6366F1`) | Full access to Search, Region & Settings |
+
+---
+
+## How It Works
+
+```mermaid
+flowchart LR
+    A["App Launch"] --> B{"Startup Setting"}
+    B -->|"Ask Every Time"| C["Who is Watching?"]
+    B -->|"Default Profile"| D["Load Profile Rules"]
+    C --> D
+    D --> E["Fetch / Cache iptv-org M3U"]
+    E --> F["Adaptive UI: TV Rail / Mobile Bottom Bar"]
+    F --> G["Built-in Media3 ExoPlayer"]
+    G -->|"CH+/CH- or Touch"| G
+```
+
+---
+
+## Key Features
+
+- **Zero External Players Required:** Powered by **AndroidX Media3 ExoPlayer** (`1.4.1`) with HLS (`media3-exoplayer-hls`), buffering spinner, aspect ratio toggle (`Fit` / `Fill`), and automatic retry on brief stream drops.
+- **TV Remote Friendly:**
+  - `CH+ / CH-` or `Up / Down` to zap channels during playback
+  - `OK` or `Left` to open the translucent **Mini Channel Guide** over video
+  - `0–9` number keys to jump straight to any channel number
+  - Hold `OK` on any card to **Favorite** or **Hide** a channel
+- **Mobile Friendly:** Auto-rotates to landscape fullscreen during playback with on-screen **Prev**, **Channels**, **Fit/Fill**, **Next**, and **Exit** controls.
+- **Auto-Location & Multi-Region:** Detects coarse country/state via `ipapi.co` (with `TimeZone` fallback) or lets you switch between **Tamil, India, Malayalam, Telugu, Kannada, Hindi, English, Malaysia, Singapore, Sri Lanka, UK, and USA**.
+- **Custom Dark-Glass Overlays:** Branded in-app PIN pad (`0000`), Search, Region Picker, and Settings.
+
+---
 
 ## Channel Sources & Credits
 
 All free-to-air live TV playlists and channel metadata are sourced from the open-source **`iptv-org`** ecosystem:
-- **[iptv-org/awesome-iptv](https://github.com/iptv-org/awesome-iptv)** — curated IPTV resources & ecosystem
-- **[iptv-org/iptv](https://github.com/iptv-org/iptv)** — publicly available M3U playlists by language and country (e.g., `tam.m3u`, `in.m3u`, `mal.m3u`, `tel.m3u`, `kan.m3u`, `hin.m3u`, `eng.m3u`)
+- **[iptv-org/awesome-iptv](https://github.com/iptv-org/awesome-iptv)** — curated IPTV resources & tools
+- **[iptv-org/iptv](https://github.com/iptv-org/iptv)** — publicly available M3U playlists by language and country
 
-> **Note:** Only publicly available free-to-air streams indexed by `iptv-org` are included. Paid/DRM-protected commercial channels are not included.
-
----
-
-## Features
-
-### 1. Built-In Standalone Player (No External Player Needed)
-- Powered by **AndroidX Media3 ExoPlayer** (`1.4.1`) with HLS support (`media3-exoplayer-hls`).
-- **TV Remote Controls:**
-  - `CH+ / CH-` or `Up / Down` to zap channels during playback.
-  - `OK` or `Left` to open the translucent **Mini Channel Guide** overlay.
-  - `0–9` number keys to jump directly to a channel number.
-  - `Back` to return cleanly to the channel grid.
-- **Mobile Touch Controls:**
-  - Automatically switches to **Landscape Fullscreen** during playback.
-  - On-screen **Prev**, **Channels**, **Fit / Fill** aspect ratio toggle, **Next**, and **Exit** bar.
-- **Reliability:** Buffering indicator and automatic single retry on brief stream drops.
-
-### 2. Three Family Profiles ("Who is watching?")
-Each profile stores its own **Favorites**, **Recently Watched**, **Hidden Channels**, **Last-Watched Channel**, **Text Size**, **Lock Mode**, and **Sleep / Watch Limit**:
-- **Grandparents:** Focuses on local language channels (`Tamil` by default via auto-location), extra-large text, 3-column grid, warm gold accent (`#E9B949`), and Lock Mode (`PIN: 0000`) enabled by default.
-- **Kids:** Combines **Kids**, **Family & Science**, and **Music** channels across Tamil, India, and English, with a 60-minute default watch timer and PIN lock to exit Kids Mode or open Settings.
-- **Adults:** Full access to **Entertainment**, **Movies**, **Sports**, **News**, **Music**, **Recent**, **Search**, **Region/Language**, and **Settings**.
-
-### 3. Adaptive TV & Mobile UI
-- **Android TV:** Left navigation rail, Hero Focus Strip, horizontal category tabs, and a uniform `RecyclerView` grid with crisp white focus rings.
-- **Android Mobile:** Clean top bar, bottom navigation tabs (`Home`, `Favorites`, `Recent`, `Refresh`, `Settings`), and a uniform 2-column grid.
-- **Custom Dark-Glass Overlays:** Branded in-app PIN pad (`0000`), Search, Region/Language picker (with IP/Timezone auto-detection), Settings, and Channel Options.
+> **Disclaimer:** `NA-ip tv` does not host, upload, or broadcast any video streams. It only plays publicly available free-to-air links indexed by `iptv-org`. Paid/DRM-protected commercial channels are not included.
 
 ---
 
-## Build & Install
+## Build From Source
 
 ### Requirements
 - **JDK 17**
 - **Android SDK** (`compileSdk 34`, `minSdk 26`, `targetSdk 34`)
 
-### Build Release APK
 ```powershell
+# Build Release APK
 .\gradlew.bat assembleRelease
-```
-The output APK is generated at:
-`app/build/outputs/apk/release/app-release.apk`
 
-### Install via ADB (Wi-Fi or USB)
-```powershell
+# Install via ADB (Wi-Fi or USB)
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
+
+---
+
+## Privacy & License
+
+- **Privacy Policy:** Read [PRIVACY.md](PRIVACY.md) — **zero ads, zero tracking, zero accounts**, all preferences stay locally on your device.
+- **License:** Released under the [MIT License](LICENSE).
