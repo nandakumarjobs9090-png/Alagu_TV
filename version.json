@@ -1,6 +1,6 @@
 {
-  "versionCode": 5,
-  "versionName": "3.2",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.2.apk",
-  "notes": "Added Netflix-style opening animation and Settings toggle."
+  "versionCode": 6,
+  "versionName": "3.3",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.3.apk",
+  "notes": "Polished profile screen alignment, rounded-square avatars, and no border clipping."
 }

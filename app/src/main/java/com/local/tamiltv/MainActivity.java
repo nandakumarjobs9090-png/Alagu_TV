@@ -419,42 +419,35 @@ public class MainActivity extends Activity {
         profileScreen = new LinearLayout(this);
         profileScreen.setOrientation(LinearLayout.VERTICAL);
         profileScreen.setGravity(Gravity.CENTER);
+        profileScreen.setClipChildren(false);
+        profileScreen.setClipToPadding(false);
         int hPad = isPhoneDevice ? dp(24) : dp(56);
         profileScreen.setPadding(hPad, dp(42), hPad, dp(32));
 
         LinearLayout brandRow = new LinearLayout(this);
         brandRow.setOrientation(LinearLayout.HORIZONTAL);
         brandRow.setGravity(Gravity.CENTER);
-        brandRow.setPadding(0, 0, 0, dp(8));
+        brandRow.setPadding(0, 0, 0, dp(22));
 
         ImageView brandIcon = new ImageView(this);
         brandIcon.setImageResource(R.drawable.app_icon);
-        LinearLayout.LayoutParams biLp = new LinearLayout.LayoutParams(dp(44), dp(44));
-        biLp.setMargins(0, 0, dp(12), 0);
+        LinearLayout.LayoutParams biLp = new LinearLayout.LayoutParams(dp(36), dp(36));
+        biLp.setMargins(0, 0, dp(10), 0);
         brandRow.addView(brandIcon, biLp);
 
         TextView brand = new TextView(this);
         brand.setText("NA-ip tv");
         brand.setTextColor(Color.parseColor("#E9B949"));
-        brand.setTextSize(26);
+        brand.setTextSize(22);
         brand.setTypeface(Typeface.DEFAULT_BOLD);
         brandRow.addView(brand);
         profileScreen.addView(brandRow);
 
-        TextView tagline = new TextView(this);
-        tagline.setText("STREAM  •  WITHOUT  LIMITS");
-        tagline.setTextColor(TEXT_MUTED);
-        tagline.setTextSize(12);
-        tagline.setLetterSpacing(0.22f);
-        tagline.setGravity(Gravity.CENTER);
-        tagline.setPadding(0, 0, 0, dp(16));
-        profileScreen.addView(tagline);
-
         TextView heading = new TextView(this);
-        heading.setText("Who is watching?");
+        heading.setText("Who's watching?");
         heading.setTextColor(TEXT_PRIMARY);
-        heading.setTextSize(isPhoneDevice ? 26 : 32);
-        heading.setTypeface(Typeface.DEFAULT_BOLD);
+        heading.setTextSize(isPhoneDevice ? 26 : 30);
+        heading.setTypeface(fontMedium);
         heading.setGravity(Gravity.CENTER);
         heading.setPadding(0, 0, 0, dp(28));
         profileScreen.addView(heading);
@@ -462,12 +455,11 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(isPhoneDevice ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER);
+        row.setClipChildren(false);
+        row.setClipToPadding(false);
+        row.setPadding(dp(16), dp(16), dp(16), dp(16));
 
-        String[] descs = {
-                "Local channels, News & Devotional\nLarge cards • Simple & Locked",
-                "Cartoons & Family Science\nSafe mode • Watch timer",
-                "Entertainment, Movies & Sports\nIndia & World • All controls"
-        };
+        String[] subs = {"Tamil  •  Favorites", "Cartoons  •  Safe", "All Channels"};
 
         Profile[] profiles = Profile.values();
         for (int i = 0; i < profiles.length; i++) {
@@ -475,32 +467,31 @@ public class MainActivity extends Activity {
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(isPhoneDevice ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
             card.setGravity(isPhoneDevice ? (Gravity.CENTER_VERTICAL | Gravity.START) : Gravity.CENTER);
-            card.setPadding(dp(20), dp(isPhoneDevice ? 16 : 26), dp(20), dp(isPhoneDevice ? 16 : 26));
+            card.setPadding(dp(22), dp(isPhoneDevice ? 16 : 28), dp(22), dp(isPhoneDevice ? 16 : 28));
             card.setFocusable(true);
             card.setClickable(true);
 
             LinearLayout.LayoutParams lp = isPhoneDevice
                     ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                    : new LinearLayout.LayoutParams(dp(260), dp(240));
+                    : new LinearLayout.LayoutParams(dp(220), dp(220));
             if (isPhoneDevice) lp.setMargins(0, dp(8), 0, dp(8));
-            else lp.setMargins(dp(14), 0, dp(14), 0);
+            else lp.setMargins(dp(16), 0, dp(16), 0);
             card.setLayoutParams(lp);
 
             TextView avatar = new TextView(this);
             avatar.setText(p.initial);
-            avatar.setTextColor(Color.WHITE);
-            avatar.setTextSize(isPhoneDevice ? 24 : 32);
+            avatar.setTextColor(Color.parseColor("#08080C"));
+            avatar.setTextSize(isPhoneDevice ? 22 : 28);
             avatar.setTypeface(Typeface.DEFAULT_BOLD);
             avatar.setGravity(Gravity.CENTER);
-            GradientDrawable avBg = new GradientDrawable(
-                    GradientDrawable.Orientation.TL_BR,
-                    new int[]{Color.parseColor(p.accentHex), Color.parseColor(p.accentDarkHex)});
-            avBg.setShape(GradientDrawable.OVAL);
+            GradientDrawable avBg = new GradientDrawable();
+            avBg.setColor(Color.parseColor(p.accentHex));
+            avBg.setCornerRadius(dp(18));
             avatar.setBackground(avBg);
             LinearLayout.LayoutParams avLp = new LinearLayout.LayoutParams(
-                    dp(isPhoneDevice ? 54 : 76), dp(isPhoneDevice ? 54 : 76));
+                    dp(isPhoneDevice ? 50 : 68), dp(isPhoneDevice ? 50 : 68));
             if (isPhoneDevice) avLp.setMargins(0, 0, dp(16), 0);
-            else avLp.setMargins(0, 0, 0, dp(16));
+            else avLp.setMargins(0, 0, 0, dp(18));
             card.addView(avatar, avLp);
 
             LinearLayout textCol = new LinearLayout(this);
@@ -510,15 +501,16 @@ public class MainActivity extends Activity {
             TextView nameTv = new TextView(this);
             nameTv.setText(p.label);
             nameTv.setTextColor(TEXT_PRIMARY);
-            nameTv.setTextSize(isPhoneDevice ? 19 : 22);
+            nameTv.setTextSize(isPhoneDevice ? 19 : 21);
             nameTv.setTypeface(Typeface.DEFAULT_BOLD);
+            nameTv.setGravity(isPhoneDevice ? Gravity.START : Gravity.CENTER);
             nameTv.setPadding(0, 0, 0, dp(4));
             textCol.addView(nameTv);
 
             TextView descTv = new TextView(this);
-            descTv.setText(descs[i]);
+            descTv.setText(subs[i]);
             descTv.setTextColor(TEXT_MUTED);
-            descTv.setTextSize(isPhoneDevice ? 13 : 14);
+            descTv.setTextSize(13);
             descTv.setGravity(isPhoneDevice ? Gravity.START : Gravity.CENTER);
             textCol.addView(descTv);
 
@@ -963,7 +955,7 @@ public class MainActivity extends Activity {
         mainContainer.setVisibility(View.GONE);
         playerOverlay.setVisibility(View.GONE);
         modalOverlay.setVisibility(View.GONE);
-        LinearLayout row = (LinearLayout) profileScreen.getChildAt(3);
+        LinearLayout row = (LinearLayout) profileScreen.getChildAt(2);
         row.getChildAt(activeProfile.ordinal()).requestFocus();
     }
 
