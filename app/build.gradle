@@ -35,9 +35,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
-            signingConfig (ksPath && ksPass && kAlias && kPass)
-                ? signingConfigs.release
-                : signingConfigs.debug
+            signingConfig = (ksPath && ksPass && kAlias && kPass) ? signingConfigs.release : signingConfigs.debug
         }
     }
 
