@@ -1,6 +1,6 @@
 {
-  "versionCode": 17,
-  "versionName": "4.4",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v4.4.apk",
-  "notes": "Added Android 15+ CAR_LAUNCHER, resizeableActivity, and wide car layout support."
+  "versionCode": 18,
+  "versionName": "4.5",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v4.5.apk",
+  "notes": "Fixed Android Auto MediaLibraryService HTTP User-Agent, redirects, and Binder queue size."
 }

@@ -3,6 +3,7 @@ package com.local.tamiltv;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -10,7 +11,11 @@ import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.common.Player;
+import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.session.LibraryResult;
 import androidx.media3.session.MediaLibraryService;
 import androidx.media3.session.MediaSession;
@@ -80,10 +85,34 @@ public class AlaguAutoMediaService extends MediaLibraryService {
                 .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
                 .build();
 
+        DefaultHttpDataSource.Factory httpFactory = new DefaultHttpDataSource.Factory()
+                .setUserAgent("AlaguTV-Android")
+                .setAllowCrossProtocolRedirects(true)
+                .setConnectTimeoutMs(8000)
+                .setReadTimeoutMs(10000);
+
         player = new ExoPlayer.Builder(this)
+                .setMediaSourceFactory(new DefaultMediaSourceFactory(this).setDataSourceFactory(httpFactory))
                 .setAudioAttributes(audioAttributes, true)
                 .setHandleAudioBecomingNoisy(true)
                 .build();
+
+        player.addListener(new Player.Listener() {
+            @Override
+            public void onPlaybackStateChanged(int playbackState) {
+                Log.d("AlaguAuto", "state=" + playbackState + " playWhenReady=" + player.getPlayWhenReady());
+            }
+
+            @Override
+            public void onPlayerError(@NonNull PlaybackException error) {
+                Log.e("AlaguAuto", "playerError: " + error.getMessage(), error);
+                if (player.hasNextMediaItem()) {
+                    player.seekToNextMediaItem();
+                    player.prepare();
+                    player.play();
+                }
+            }
+        });
 
         // Audio-only mode for Android Auto safety and battery efficiency
         player.setTrackSelectionParameters(
@@ -293,11 +322,13 @@ public class AlaguAutoMediaService extends MediaLibraryService {
                 list.add(buildFolderItem(CAT_ALL, "All Channels (" + allChannels.size() + ")", "Full playlist"));
             } else {
                 List<ChannelEntry> items = folders.getOrDefault(parentId, allChannels);
+                int maxItems = Math.min(items.size(), 80);
                 int start = Math.max(0, page * pageSize);
-                int end = Math.min(items.size(), start + Math.max(1, pageSize));
+                int end = Math.min(maxItems, start + Math.max(1, Math.min(pageSize, 80)));
                 for (int i = start; i < end; i++) {
                     list.add(buildChannelItem(items.get(i)));
                 }
+                Log.d("AlaguAuto", "onGetChildren(" + parentId + ") -> " + (end - start));
             }
             return Futures.immediateFuture(LibraryResult.ofItemList(list.build(), params));
         }
@@ -342,15 +373,19 @@ public class AlaguAutoMediaService extends MediaLibraryService {
                 int startIndex,
                 long startPositionMs) {
             if (mediaItems.size() == 1) {
-                ChannelEntry selected = byId.get(mediaItems.get(0).mediaId);
+                String reqId = mediaItems.get(0).mediaId;
+                ChannelEntry selected = byId.get(reqId);
+                Log.d("AlaguAuto", "onSetMediaItems id=" + reqId + " found=" + (selected != null));
                 if (selected != null) {
-                    // Queue all channels around the selected one so steering-wheel Next/Prev zaps channels
+                    int pos = allChannels.indexOf(selected);
+                    int from = Math.max(0, pos - 15);
+                    int to = Math.min(allChannels.size(), pos + 25);
                     List<MediaItem> queue = new ArrayList<>();
                     int idx = 0;
-                    for (int i = 0; i < allChannels.size(); i++) {
+                    for (int i = from; i < to; i++) {
                         ChannelEntry c = allChannels.get(i);
                         queue.add(buildChannelItem(c));
-                        if (c.id.equals(selected.id)) idx = i;
+                        if (c.id.equals(selected.id)) idx = queue.size() - 1;
                     }
                     return Futures.immediateFuture(new MediaItemsWithStartPosition(queue, idx, 0));
                 }
