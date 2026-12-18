@@ -1,6 +1,6 @@
 {
-  "versionCode": 15,
-  "versionName": "4.2",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v4.2.apk",
-  "notes": "Added Android Auto Audio Mode with Favorites, News, Music & steering-wheel channel zapping."
+  "versionCode": 16,
+  "versionName": "4.3",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v4.3.apk",
+  "notes": "Added Parked Video readiness (appCategory=video and immediate onPause playback guard)."
 }

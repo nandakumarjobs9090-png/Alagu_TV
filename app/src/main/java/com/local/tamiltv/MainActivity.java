@@ -2858,6 +2858,15 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        boolean inPip = android.os.Build.VERSION.SDK_INT >= 26 && isInPictureInPictureMode();
+        if (exoPlayer != null && isPlayingScreen && !inPip && !bgAudioEnabled) {
+            exoPlayer.pause();
+        }
+    }
+
+    @Override
     protected void onStop() {
         super.onStop();
         if (exoPlayer != null && isPlayingScreen && !bgAudioEnabled) exoPlayer.pause();
