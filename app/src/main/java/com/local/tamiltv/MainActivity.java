@@ -20,7 +20,12 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
+import android.text.style.TypefaceSpan;
 import android.util.LruCache;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -51,6 +56,7 @@ import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.PlayerView;
 import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.json.JSONObject;
@@ -212,8 +218,14 @@ public class MainActivity extends Activity {
     private TextView focusMetaView;
     private TextView clockView;
     private LinearLayout tabRow;
+    private LinearLayout heroCard;
+    private LinearLayout shimmerRow;
     private RecyclerView recyclerView;
+    private RecyclerView homeRailsView;
     private ChannelAdapter channelAdapter;
+    private HomeRailsAdapter homeRailsAdapter;
+    private final List<String> railTitles = new ArrayList<>();
+    private final List<List<Channel>> railLists = new ArrayList<>();
 
     // Buttons we update dynamically
     private Button phoneProfileBtn;
@@ -673,20 +685,112 @@ public class MainActivity extends Activity {
         tabScroll.addView(tabRow);
         contentCol.addView(tabScroll);
 
-        // Uniform RecyclerView Grid
+        // Editorial Hero Card (shown on Home)
+        heroCard = new LinearLayout(this);
+        heroCard.setOrientation(LinearLayout.VERTICAL);
+        heroCard.setPadding(dp(isPhoneDevice ? 18 : 24), dp(isPhoneDevice ? 16 : 20), dp(isPhoneDevice ? 18 : 24), dp(isPhoneDevice ? 16 : 20));
+        GradientDrawable heroBg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.parseColor("#2B2750"), Color.parseColor("#0D0C18")});
+        heroBg.setCornerRadius(dp(18));
+        heroBg.setStroke(1, Color.parseColor("#33E9B949"));
+        heroCard.setBackground(heroBg);
+        LinearLayout.LayoutParams hcLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hcLp.setMargins(0, 0, 0, dp(12));
+        heroCard.setLayoutParams(hcLp);
+
+        TextView heroEyebrow = new TextView(this);
+        heroEyebrow.setText("LIVE TELEVISION");
+        heroEyebrow.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        heroEyebrow.setTextColor(Color.parseColor("#E9B949"));
+        heroEyebrow.setTextSize(11);
+        heroEyebrow.setLetterSpacing(0.16f);
+        heroCard.addView(heroEyebrow);
+
+        TextView heroHeadline = new TextView(this);
+        SpannableStringBuilder ssb = new SpannableStringBuilder("Every channel, one calm screen.");
+        int emStart = "Every channel, ".length();
+        ssb.setSpan(new TypefaceSpan("serif"), emStart, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        ssb.setSpan(new StyleSpan(Typeface.ITALIC), emStart, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        ssb.setSpan(new ForegroundColorSpan(Color.parseColor("#E9B949")), emStart, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        heroHeadline.setText(ssb);
+        heroHeadline.setTextColor(TEXT_PRIMARY);
+        heroHeadline.setTextSize(isPhoneDevice ? 22 : 26);
+        heroHeadline.setTypeface(Typeface.DEFAULT_BOLD);
+        heroHeadline.setPadding(0, dp(4), 0, dp(12));
+        heroCard.addView(heroHeadline);
+
+        Button surpriseBtn = new Button(this);
+        surpriseBtn.setText("Surprise me");
+        surpriseBtn.setAllCaps(false);
+        surpriseBtn.setTextSize(13);
+        surpriseBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        surpriseBtn.setTextColor(Color.parseColor("#1A1405"));
+        surpriseBtn.setPadding(dp(18), dp(8), dp(18), dp(8));
+        GradientDrawable sbBg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.parseColor("#FBE6A2"), Color.parseColor("#E9B949"), Color.parseColor("#B8862B")});
+        sbBg.setCornerRadius(dp(20));
+        surpriseBtn.setBackground(sbBg);
+        surpriseBtn.setOnClickListener(v -> {
+            if (!shownChannels.isEmpty()) {
+                int r = (int) (Math.random() * shownChannels.size());
+                playChannelAt(r);
+            }
+        });
+        heroCard.addView(surpriseBtn, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(36)));
+        contentCol.addView(heroCard);
+
+        // Shimmer Skeleton Row (visible while fetching playlists)
+        shimmerRow = new LinearLayout(this);
+        shimmerRow.setOrientation(LinearLayout.HORIZONTAL);
+        shimmerRow.setVisibility(View.GONE);
+        shimmerRow.setPadding(0, dp(6), 0, dp(12));
+        for (int i = 0; i < 4; i++) {
+            View sk = new View(this);
+            GradientDrawable skBg = new GradientDrawable();
+            skBg.setColor(Color.parseColor("#181828"));
+            skBg.setCornerRadius(dp(14));
+            sk.setBackground(skBg);
+            LinearLayout.LayoutParams skLp = new LinearLayout.LayoutParams(dp(130), dp(130));
+            skLp.setMargins(0, 0, dp(12), 0);
+            shimmerRow.addView(sk, skLp);
+            ObjectAnimator anim = ObjectAnimator.ofFloat(sk, "alpha", 0.35f, 0.9f, 0.35f);
+            anim.setDuration(1100);
+            anim.setStartDelay(i * 150L);
+            anim.setRepeatCount(ObjectAnimator.INFINITE);
+            anim.start();
+        }
+        contentCol.addView(shimmerRow);
+
+        // Horizontal Category Rails (Home View)
+        homeRailsView = new RecyclerView(this);
+        homeRailsView.setLayoutManager(new LinearLayoutManager(this));
+        homeRailsAdapter = new HomeRailsAdapter();
+        homeRailsView.setAdapter(homeRailsAdapter);
+        contentCol.addView(homeRailsView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        // Uniform RecyclerView Grid (Category / Search View)
         recyclerView = new RecyclerView(this);
         recyclerView.setLayoutManager(new GridLayoutManager(this, isPhoneDevice ? 2 : 3));
         recyclerView.setClipToPadding(false);
         recyclerView.setPadding(0, dp(4), 0, dp(12));
         channelAdapter = new ChannelAdapter();
         recyclerView.setAdapter(channelAdapter);
+        recyclerView.setVisibility(View.GONE);
         contentCol.addView(recyclerView, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        // 4. Phone Bottom Navigation Bar
+        // 4. Phone Frosted Bottom Navigation Bar
         phoneBottomBar = new LinearLayout(this);
         phoneBottomBar.setOrientation(LinearLayout.HORIZONTAL);
-        phoneBottomBar.setBackgroundColor(SURFACE_RAIL);
+        GradientDrawable pbBg = new GradientDrawable();
+        pbBg.setColor(Color.parseColor("#E608080C"));
+        pbBg.setStroke(1, Color.parseColor("#26FFFFFF"));
+        phoneBottomBar.setBackground(pbBg);
         phoneBottomBar.setPadding(dp(8), dp(8), dp(8), dp(18));
         phoneBottomBar.addView(makeBottomTab("Home", v -> {
             searchQuery = "";
@@ -796,7 +900,8 @@ public class MainActivity extends Activity {
                 this.logoBox = (FrameLayout) card.getChildAt(0);
                 this.fallbackView = (TextView) logoBox.getChildAt(0);
                 this.logoView = (ImageView) logoBox.getChildAt(1);
-                this.badgeView = (TextView) logoBox.getChildAt(2);
+                LinearLayout badgePill = (LinearLayout) logoBox.getChildAt(2);
+                this.badgeView = (TextView) badgePill.getChildAt(1);
                 this.favView = (TextView) logoBox.getChildAt(3);
                 this.qualityView = (TextView) logoBox.getChildAt(4);
                 this.nameView = (TextView) card.getChildAt(1);
@@ -842,20 +947,40 @@ public class MainActivity extends Activity {
             lvLp.setMargins(dp(18), dp(22), dp(18), dp(14));
             logoBox.addView(logoView, lvLp);
 
+            // Pulsing LIVE dot + number pill
+            LinearLayout badgePill = new LinearLayout(MainActivity.this);
+            badgePill.setOrientation(LinearLayout.HORIZONTAL);
+            badgePill.setGravity(Gravity.CENTER_VERTICAL);
+            badgePill.setPadding(dp(7), dp(3), dp(7), dp(3));
+            GradientDrawable bb = new GradientDrawable();
+            bb.setColor(Color.parseColor("#B3000000"));
+            bb.setCornerRadius(dp(10));
+            badgePill.setBackground(bb);
+
+            View liveDot = new View(MainActivity.this);
+            GradientDrawable dotBg = new GradientDrawable();
+            dotBg.setShape(GradientDrawable.OVAL);
+            dotBg.setColor(Color.parseColor("#FF4D4D"));
+            liveDot.setBackground(dotBg);
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(6), dp(6));
+            dlp.setMargins(0, 0, dp(5), 0);
+            badgePill.addView(liveDot, dlp);
+            ObjectAnimator pulse = ObjectAnimator.ofFloat(liveDot, "alpha", 1f, 0.25f, 1f);
+            pulse.setDuration(1400);
+            pulse.setRepeatCount(ObjectAnimator.INFINITE);
+            pulse.start();
+
             TextView badgeView = new TextView(MainActivity.this);
             badgeView.setTextColor(TEXT_PRIMARY);
             badgeView.setTextSize(10);
             badgeView.setTypeface(Typeface.DEFAULT_BOLD);
-            badgeView.setPadding(dp(7), dp(2), dp(7), dp(2));
-            GradientDrawable bb = new GradientDrawable();
-            bb.setColor(Color.parseColor("#B3000000"));
-            bb.setCornerRadius(dp(10));
-            badgeView.setBackground(bb);
+            badgePill.addView(badgeView);
+
             FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             bp.gravity = Gravity.TOP | Gravity.START;
             bp.setMargins(dp(7), dp(7), 0, 0);
-            logoBox.addView(badgeView, bp);
+            logoBox.addView(badgePill, bp);
 
             TextView favView = new TextView(MainActivity.this);
             favView.setText("FAV");
@@ -951,6 +1076,122 @@ public class MainActivity extends Activity {
         public int getItemCount() {
             return shownChannels.size();
         }
+    }
+
+    private class HomeRailsAdapter extends RecyclerView.Adapter<HomeRailsAdapter.RailVH> {
+        class RailVH extends RecyclerView.ViewHolder {
+            final TextView title;
+            final RecyclerView rowRv;
+            RailVH(LinearLayout container, TextView title, RecyclerView rowRv) {
+                super(container);
+                this.title = title;
+                this.rowRv = rowRv;
+            }
+        }
+
+        @Override
+        public RailVH onCreateViewHolder(ViewGroup parent, int viewType) {
+            LinearLayout box = new LinearLayout(MainActivity.this);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setPadding(0, dp(4), 0, dp(14));
+            box.setLayoutParams(new RecyclerView.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            TextView tv = new TextView(MainActivity.this);
+            tv.setTextColor(TEXT_PRIMARY);
+            tv.setTextSize(18);
+            tv.setTypeface(Typeface.DEFAULT_BOLD);
+            tv.setPadding(dp(4), 0, 0, dp(8));
+            box.addView(tv);
+
+            RecyclerView rv = new RecyclerView(MainActivity.this);
+            rv.setLayoutManager(new LinearLayoutManager(MainActivity.this, LinearLayoutManager.HORIZONTAL, false));
+            rv.setNestedScrollingEnabled(false);
+            box.addView(rv, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            return new RailVH(box, tv, rv);
+        }
+
+        @Override
+        public void onBindViewHolder(RailVH h, int pos) {
+            h.title.setText(railTitles.get(pos));
+            List<Channel> items = railLists.get(pos);
+            h.rowRv.setAdapter(new RecyclerView.Adapter<ChannelAdapter.VH>() {
+                @Override
+                public ChannelAdapter.VH onCreateViewHolder(ViewGroup p, int vt) {
+                    ChannelAdapter.VH vh = channelAdapter.onCreateViewHolder(p, vt);
+                    RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(dp(isPhoneDevice ? 148 : 184), ViewGroup.LayoutParams.WRAP_CONTENT);
+                    lp.setMargins(0, dp(4), dp(12), dp(4));
+                    vh.card.setLayoutParams(lp);
+                    return vh;
+                }
+
+                @Override
+                public void onBindViewHolder(ChannelAdapter.VH chVh, int i) {
+                    Channel ch = items.get(i);
+                    chVh.badgeView.setText(String.format(Locale.US, "%02d  LIVE", i + 1));
+                    chVh.nameView.setTextSize(cardTextSp);
+                    chVh.nameView.setText(ch.name);
+                    chVh.fallbackView.setText(makeInitials(ch.name));
+                    chVh.qualityView.setText(ch.quality.isEmpty() ? "HD" : ch.quality);
+                    float hue = Math.abs(ch.name.hashCode() % 360);
+                    GradientDrawable artBg = new GradientDrawable(
+                            GradientDrawable.Orientation.TR_BL,
+                            new int[]{Color.HSVToColor(new float[]{hue, 0.55f, 0.32f}), Color.parseColor("#0B0B14")});
+                    artBg.setCornerRadius(dp(14));
+                    artBg.setStroke(1, Color.parseColor("#1AFFFFFF"));
+                    chVh.logoBox.setBackground(artBg);
+                    boolean isFav = favorites.contains(ch.url);
+                    chVh.favView.setVisibility(isFav ? View.VISIBLE : View.GONE);
+                    loadLogo(ch.logo, chVh.logoView, chVh.fallbackView);
+                    styleCard(chVh.card, chVh.nameView, chVh.card.isFocused());
+                    chVh.card.setOnFocusChangeListener((v, f) -> styleCard(chVh.card, chVh.nameView, f));
+                    chVh.card.setOnClickListener(v -> {
+                        int idx = shownChannels.indexOf(ch);
+                        if (idx >= 0) playChannelAt(idx);
+                    });
+                    chVh.card.setOnLongClickListener(v -> {
+                        showChannelOverlay(ch);
+                        return true;
+                    });
+                }
+
+                @Override
+                public int getItemCount() {
+                    return items.size();
+                }
+            });
+        }
+
+        @Override
+        public int getItemCount() {
+            return railTitles.size();
+        }
+    }
+
+    private void buildHomeRails() {
+        railTitles.clear();
+        railLists.clear();
+        for (String cat : activeCategories) {
+            if ("All".equals(cat)) continue;
+            List<Channel> list = new ArrayList<>();
+            if ("Recent".equals(cat)) {
+                for (String u : recentUrls) {
+                    for (Channel ch : allChannels) if (u.equals(ch.url)) { list.add(ch); break; }
+                }
+            } else {
+                for (Channel ch : allChannels) {
+                    if (("Favorites".equals(cat) && favorites.contains(ch.url)) || cat.equals(ch.category)) {
+                        list.add(ch);
+                    }
+                }
+            }
+            if (!list.isEmpty()) {
+                railTitles.add(cat + " (" + list.size() + ")");
+                railLists.add(list);
+            }
+        }
+        homeRailsAdapter.notifyDataSetChanged();
     }
 
     private void styleCard(LinearLayout card, TextView nameView, boolean focused) {
@@ -1668,9 +1909,11 @@ public class MainActivity extends Activity {
     }
 
     private void fetchMultipleAndLoad(List<SourceOption> toFetch, SourceOption[] allKidsSources) {
+        shimmerRow.setVisibility(View.VISIBLE);
         executor.execute(() -> {
             for (SourceOption s : toFetch) downloadToFile(s);
             mainHandler.post(() -> {
+                shimmerRow.setVisibility(View.GONE);
                 allChannels.clear();
                 Set<String> seen = new HashSet<>();
                 for (SourceOption s : allKidsSources) {
@@ -1717,10 +1960,12 @@ public class MainActivity extends Activity {
     }
 
     private void downloadSingleSource(SourceOption src) {
+        shimmerRow.setVisibility(View.VISIBLE);
         Toast.makeText(this, "Updating " + src.shortLabel + "...", Toast.LENGTH_SHORT).show();
         executor.execute(() -> {
             boolean ok = downloadToFile(src);
             mainHandler.post(() -> {
+                shimmerRow.setVisibility(View.GONE);
                 if (ok) {
                     allChannels.clear();
                     for (Channel ch : parseM3u(src)) if (!hiddenUrls.contains(ch.url)) allChannels.add(ch);
@@ -1876,7 +2121,18 @@ public class MainActivity extends Activity {
         }
         selectedPos = targetPos;
         channelAdapter.notifyDataSetChanged();
-        recyclerView.scrollToPosition(targetPos);
+        boolean showHomeRails = "All".equals(cat) && q.isEmpty();
+        if (showHomeRails) {
+            buildHomeRails();
+            heroCard.setVisibility(View.VISIBLE);
+            homeRailsView.setVisibility(View.VISIBLE);
+            recyclerView.setVisibility(View.GONE);
+        } else {
+            heroCard.setVisibility(View.GONE);
+            homeRailsView.setVisibility(View.GONE);
+            recyclerView.setVisibility(View.VISIBLE);
+            recyclerView.scrollToPosition(targetPos);
+        }
         updateFocusStrip(targetPos);
         styleTabs(null, false);
     }

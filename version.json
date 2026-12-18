@@ -1,6 +1,6 @@
 {
-  "versionCode": 7,
-  "versionName": "3.4",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.4.apk",
-  "notes": "Upgraded channel tiles with procedural color-glow artwork, LIVE badges, and elevated logo stages."
+  "versionCode": 8,
+  "versionName": "3.5",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.5.apk",
+  "notes": "Added editorial Hero banner, horizontal category rails, pulsing LIVE dot, and shimmer loaders."
 }
