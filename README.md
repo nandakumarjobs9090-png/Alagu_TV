@@ -8,9 +8,9 @@
 
 <br/>
 
-[![Version](https://img.shields.io/badge/Version-3.9-E9B949?style=for-the-badge&logo=android&logoColor=08080C)](releases/NA-ip-tv-v3.9.apk)
+[![Version](https://img.shields.io/badge/Version-4.0-E9B949?style=for-the-badge&logo=android&logoColor=08080C)](releases/NA-ip-tv-v4.0.apk)
 [![Website](https://img.shields.io/badge/Website-Live%20on%20Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=08080C)](https://na-ip-tv-app.web.app)
-[![Platform](https://img.shields.io/badge/Android-8.0%2B%20(TV%20%26%20Mobile)-25233D?style=for-the-badge&logo=androidtv&logoColor=white)](releases/NA-ip-tv-v3.9.apk)
+[![Platform](https://img.shields.io/badge/Android-8.0%2B%20(TV%20%26%20Mobile)-25233D?style=for-the-badge&logo=androidtv&logoColor=white)](releases/NA-ip-tv-v4.0.apk)
 [![Player](https://img.shields.io/badge/Player-Media3%20ExoPlayer-6366F1?style=for-the-badge)](app/build.gradle)
 [![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
 [![Privacy](https://img.shields.io/badge/Privacy-Zero%20Tracking-0EA5E9?style=for-the-badge)](PRIVACY.md)
@@ -27,8 +27,8 @@ One **universal APK (~1.6 MB)** works on both **Android TV / Google TV / Fire TV
 
 | Platform | Direct Download | Notes |
 |---|---|---|
-| **Android TV / Google TV / Fire TV** | [**Download NA-ip-tv-v3.9.apk**](https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.9.apk) | Left Navigation Rail, Mini-TV Corner Preview, Remote `CH+/CH-` & `0-9` Zapping |
-| **Android Mobile & Tablet** | [**Download NA-ip-tv-v3.9.apk**](https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.9.apk) | Frosted Bottom Bar, PiP, Pinch-to-Zoom, Swipe Brightness/Volume, Screen Lock |
+| **Android TV / Google TV / Fire TV** | [**Download NA-ip-tv-v4.0.apk**](https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v4.0.apk) | Left Navigation Rail, Mini-TV Corner Preview, Remote `CH+/CH-` & `0-9` Zapping |
+| **Android Mobile & Tablet** | [**Download NA-ip-tv-v4.0.apk**](https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v4.0.apk) | Frosted Bottom Bar, PiP, Pinch-to-Zoom, Swipe Brightness/Volume, Screen Lock |
 | **Web Landing & Browser Player** | [**Open na-ip-tv-app.web.app**](https://na-ip-tv-app.web.app) | Live browser streaming (`hls.js`), EPG preview & direct APK download ([`index.html`](index.html)) |
 
 </div>
@@ -116,7 +116,15 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 
 ---
 
-## Privacy & License
+## Disclaimer & Stream Sources
 
+> [!IMPORTANT]
+> - This app is a simple **M3U / M3U8 streaming player**.
+> - It **does not host or provide any media content**.
+> - All streams come from **third-party sources**.
+> - The developer is **not responsible** for the legality or availability of external content.
+
+- **Default Free-to-Air Sources:** **[iptv-org/iptv](https://github.com/iptv-org/iptv)** & **[iptv-org/awesome-iptv](https://github.com/iptv-org/awesome-iptv)**
+- **Full Legal Notice:** Read [DISCLAIMER.md](DISCLAIMER.md) (User Responsibility, Trademarks, No Warranty, DMCA)
 - **Privacy Policy:** Read [PRIVACY.md](PRIVACY.md) — **zero ads, zero tracking, zero accounts**, all preferences stay locally on your device.
 - **License:** Released under the [MIT License](LICENSE).

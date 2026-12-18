@@ -1985,6 +1985,7 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "Opening Animation " + (!skipIntro ? "OFF" : "ON"), Toast.LENGTH_SHORT).show();
         }));
         items.add(new ModalItem("Check for Updates", () -> checkForUpdates(true)));
+        items.add(new ModalItem("About, Sources & Disclaimer", this::showDisclaimerOverlay));
         items.add(new ModalItem("Clear Cached Logos", () -> {
             memCache.evictAll();
             File[] files = getCacheDir().listFiles();
@@ -2809,6 +2810,51 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             Toast.makeText(this, "Import failed", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void showDisclaimerOverlay() {
+        modalOverlay.removeAllViews();
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(22), dp(20), dp(22), dp(20));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.parseColor("#F5141426"));
+        bg.setCornerRadius(dp(18));
+        bg.setStroke(dp(1), Color.parseColor("#E9B949"));
+        box.setBackground(bg);
+
+        TextView t = new TextView(this);
+        t.setText("Important — Disclaimer & Sources");
+        t.setTextColor(Color.parseColor("#E9B949"));
+        t.setTextSize(19);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setPadding(0, 0, 0, dp(10));
+        box.addView(t);
+
+        TextView body = new TextView(this);
+        body.setText(
+                "• This app is a simple M3U streaming player.\n" +
+                "• It does not host or provide any media content.\n" +
+                "• All streams come from third-party sources.\n" +
+                "• The developer is not responsible for the legality or availability of external content.\n\n" +
+                "Sources:\n" +
+                "Default playlists are loaded from the public open-source iptv-org/iptv and iptv-org/awesome-iptv repositories, plus any custom M3U URLs added by the user.\n\n" +
+                "All channel names and logos belong to their respective owners.");
+        body.setTextColor(TEXT_PRIMARY);
+        body.setTextSize(14);
+        body.setPadding(0, 0, 0, dp(14));
+        box.addView(body);
+
+        Button close = makePillButton("Close", 14);
+        close.setOnClickListener(v -> modalOverlay.setVisibility(View.GONE));
+        box.addView(close);
+
+        FrameLayout.LayoutParams boxLp = new FrameLayout.LayoutParams(
+                dp(isPhoneDevice ? 330 : 520), ViewGroup.LayoutParams.WRAP_CONTENT);
+        boxLp.gravity = Gravity.CENTER;
+        modalOverlay.addView(box, boxLp);
+        modalOverlay.setVisibility(View.VISIBLE);
+        close.requestFocus();
     }
 
     @Override
