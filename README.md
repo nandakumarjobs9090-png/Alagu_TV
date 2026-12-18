@@ -35,13 +35,27 @@ One **universal APK (~1.6 MB)** works on both **Android TV / Google TV / Fire TV
 
 ---
 
-## Live Screenshots
+## Live Screenshots & Animation
 
 <div align="center">
 
-| Android TV (`1920x1080`) | Android Mobile (`Portrait`) |
+<img src="docs/screenshots/alagu-tv-demo.gif" alt="Alagu TV (AL TV) Animated Walkthrough" width="760"/>
+
+### Android TV (`1920×1080`)
+
+| Intro Splash | Editorial Home | Channel Grid |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/tv-1-intro.png" alt="Alagu TV Splash Intro" width="280"/> | <img src="docs/screenshots/tv-2-editorial.png" alt="Alagu TV Editorial Home" width="280"/> | <img src="docs/screenshots/tv-home.png" alt="Alagu TV Channel Grid" width="280"/> |
+
+| Kids Profile | Kids PIN Lock |
 | :---: | :---: |
-| <img src="docs/screenshots/tv-home.png" alt="Alagu TV (AL TV) on Android TV" width="540"/> | <img src="docs/screenshots/phone-home.png" alt="Alagu TV (AL TV) on Android Mobile" width="240"/> |
+| <img src="docs/screenshots/tv-4-kids.png" alt="Alagu TV Kids Profile" width="420"/> | <img src="docs/screenshots/tv-5-pin.png" alt="Alagu TV PIN Lock" width="420"/> |
+
+### Android Mobile (`1080×2400`)
+
+| Intro Splash | Family Profiles | Editorial Home | Channel Grid | Settings |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/phone-1-intro.png" alt="Mobile Splash" width="160"/> | <img src="docs/screenshots/phone-profiles.png" alt="Mobile Profiles" width="160"/> | <img src="docs/screenshots/phone-editorial.png" alt="Mobile Editorial Home" width="160"/> | <img src="docs/screenshots/phone-home.png" alt="Mobile Channel Grid" width="160"/> | <img src="docs/screenshots/phone-settings.png" alt="Mobile Settings" width="160"/> |
 
 </div>
 
