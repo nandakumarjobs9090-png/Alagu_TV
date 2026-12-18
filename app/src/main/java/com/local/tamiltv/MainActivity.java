@@ -5,11 +5,16 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.app.Activity;
+import android.app.PictureInPictureParams;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
 import android.content.res.Configuration;
+import android.media.AudioManager;
+import android.os.Environment;
+import android.util.Rational;
+import android.view.MotionEvent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -49,9 +54,12 @@ import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
 
+import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
+import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
+import androidx.media3.common.Tracks;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.PlayerView;
@@ -59,7 +67,9 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
+import java.util.Calendar;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -173,6 +183,10 @@ public class MainActivity extends Activity {
     private static final String KEY_HIDE_GEO = "hide_geo";
     private static final String KEY_AUTO_LOC_DONE = "auto_loc_done";
     private static final String KEY_SKIP_INTRO = "skip_intro";
+    private static final String KEY_AUTO_HIDE_DEAD = "auto_hide_dead";
+    private static final String KEY_DEAD_URLS = "dead_urls";
+    private static final String KEY_CUSTOM_M3U = "custom_m3u_url";
+    private static final String KEY_KIDS_BEDTIME = "kids_bedtime";
     private static final String LOCK_PIN = "0000";
     private static final String UPDATE_JSON_URL =
             "https://raw.githubusercontent.com/nandakumarjobs9090-png/NA_ip-tv/main/version.json";
@@ -200,6 +214,7 @@ public class MainActivity extends Activity {
 
     private Set<String> favorites = new HashSet<>();
     private Set<String> hiddenUrls = new HashSet<>();
+    private Set<String> deadUrls = new HashSet<>();
 
     // Root & Screens
     private FrameLayout rootStack;
@@ -246,6 +261,7 @@ public class MainActivity extends Activity {
     private ArrayAdapter<Channel> miniGuideAdapter;
     private ExoPlayer exoPlayer;
     private boolean isPlayingScreen = false;
+    private boolean isMiniTv = false;
     private boolean fillAspect = false;
     private boolean retriedStream = false;
     private int playingIdx = 0;
@@ -255,6 +271,9 @@ public class MainActivity extends Activity {
     private int cardTextSp = 18;
     private int gridCols = 3;
     private boolean hideGeo = true;
+    private boolean autoHideDead = true;
+    private int kidsBedtimeMode = 0;
+    private String customM3uUrl = "";
     private boolean lockMode = true;
     private int sleepMinutes = 0;
     private String activeCategory = "All";
@@ -291,6 +310,10 @@ public class MainActivity extends Activity {
 
         prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         hideGeo = prefs.getBoolean(KEY_HIDE_GEO, true);
+        autoHideDead = prefs.getBoolean(KEY_AUTO_HIDE_DEAD, true);
+        deadUrls = new HashSet<>(prefs.getStringSet(KEY_DEAD_URLS, new HashSet<>()));
+        customM3uUrl = prefs.getString(KEY_CUSTOM_M3U, "");
+        kidsBedtimeMode = prefs.getInt(KEY_KIDS_BEDTIME, 0);
 
         rootStack = new FrameLayout(this);
         rootStack.setBackgroundColor(BG_TOP);
@@ -1316,11 +1339,7 @@ public class MainActivity extends Activity {
         playerView = new PlayerView(this);
         playerView.setUseController(false);
         playerView.setKeepScreenOn(true);
-        playerView.setOnClickListener(v -> {
-            if (isPhoneDevice && touchControls != null) {
-                touchControls.setVisibility(touchControls.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
-            }
-        });
+        setupPlayerTouchGestures();
         playerOverlay.addView(playerView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -1367,6 +1386,10 @@ public class MainActivity extends Activity {
         });
         aspectBtn = makePillButton("Fit", 13);
         aspectBtn.setOnClickListener(v -> toggleAspectRatio());
+        Button tcTracks = makePillButton("Audio", 13);
+        tcTracks.setOnClickListener(v -> showTracksOverlay());
+        Button tcPip = makePillButton("PiP", 13);
+        tcPip.setOnClickListener(v -> enterPipNow());
         Button tcNext = makePillButton("Next", 13);
         tcNext.setOnClickListener(v -> {
             if (!shownChannels.isEmpty()) playChannelAt((playingIdx + 1) % shownChannels.size());
@@ -1377,6 +1400,8 @@ public class MainActivity extends Activity {
         touchControls.addView(tcPrev);
         touchControls.addView(tcGuide);
         touchControls.addView(aspectBtn);
+        touchControls.addView(tcTracks);
+        touchControls.addView(tcPip);
         touchControls.addView(tcNext);
         touchControls.addView(tcBack);
 
@@ -1436,6 +1461,13 @@ public class MainActivity extends Activity {
                 }
 
                 @Override
+                public void onMediaMetadataChanged(MediaMetadata mediaMetadata) {
+                    if (mediaMetadata.title != null && isPlayingScreen && playingIdx < shownChannels.size()) {
+                        showPlayerOsd(shownChannels.get(playingIdx).name + "  •  " + mediaMetadata.title);
+                    }
+                }
+
+                @Override
                 public void onPlayerError(PlaybackException error) {
                     playerSpinner.setVisibility(View.GONE);
                     if (!retriedStream && isPlayingScreen && playingIdx < shownChannels.size()) {
@@ -1443,8 +1475,16 @@ public class MainActivity extends Activity {
                         exoPlayer.prepare();
                         exoPlayer.play();
                     } else {
-                        Toast.makeText(MainActivity.this,
-                                "Stream offline or unavailable", Toast.LENGTH_SHORT).show();
+                        if (autoHideDead && playingIdx < shownChannels.size()) {
+                            String badUrl = shownChannels.get(playingIdx).url;
+                            deadUrls.add(badUrl);
+                            prefs.edit().putStringSet(KEY_DEAD_URLS, new HashSet<>(deadUrls)).apply();
+                            Toast.makeText(MainActivity.this,
+                                    "Stream offline (auto-hidden)", Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(MainActivity.this,
+                                    "Stream offline or unavailable", Toast.LENGTH_SHORT).show();
+                        }
                     }
                 }
             });
@@ -1453,9 +1493,18 @@ public class MainActivity extends Activity {
 
     private void playChannelAt(int index) {
         if (index < 0 || index >= shownChannels.size()) return;
+        if (isKidsBedtimeNow()) {
+            runWithPinCheck(() -> playChannelAtInternal(index), true);
+            return;
+        }
+        playChannelAtInternal(index);
+    }
+
+    private void playChannelAtInternal(int index) {
         playingIdx = index;
         selectedPos = index;
         retriedStream = false;
+        isMiniTv = false;
         Channel ch = shownChannels.get(index);
 
         recentUrls.remove(ch.url);
@@ -1472,6 +1521,8 @@ public class MainActivity extends Activity {
         ensurePlayer();
         isPlayingScreen = true;
         mainContainer.setVisibility(View.GONE);
+        playerOverlay.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         playerOverlay.setVisibility(View.VISIBLE);
         miniGuideList.setVisibility(View.GONE);
         playerSpinner.setVisibility(View.VISIBLE);
@@ -1482,7 +1533,7 @@ public class MainActivity extends Activity {
 
         String osd = isPhoneDevice
                 ? String.format(Locale.US, "%02d  %s", index + 1, ch.name)
-                : String.format(Locale.US, "%02d  %s   |   CH+/CH- Zap  •  OK Guide", index + 1, ch.name);
+                : String.format(Locale.US, "%02d  %s   |   CH+/CH- Zap  •  OK Guide  •  Back Mini/Exit", index + 1, ch.name);
         showPlayerOsd(osd);
         scheduleSleepTimer();
     }
@@ -1745,10 +1796,18 @@ public class MainActivity extends Activity {
             String lbl = SOURCES[i].label + (i == sourceIdx ? "  [Active]" : "");
             items.add(new ModalItem(lbl, () -> {
                 sourceIdx = idx;
-                prefs.edit().putInt("src_" + activeProfile.id, sourceIdx).apply();
+                prefs.edit().putInt("src_" + activeProfile.id, sourceIdx).putString("src_key_" + activeProfile.id, "").apply();
                 phoneSourceBtn.setText(SOURCES[sourceIdx].shortLabel);
                 railSourceBtn.setText(SOURCES[sourceIdx].shortLabel);
                 searchQuery = "";
+                loadProfileChannels();
+            }));
+        }
+        if (!customM3uUrl.isEmpty()) {
+            items.add(new ModalItem("Custom M3U Playlist", () -> {
+                prefs.edit().putString("src_key_" + activeProfile.id, "custom").apply();
+                phoneSourceBtn.setText("Custom");
+                railSourceBtn.setText("Custom");
                 loadProfileChannels();
             }));
         }
@@ -1792,6 +1851,27 @@ public class MainActivity extends Activity {
             prefs.edit().putBoolean(KEY_HIDE_GEO, hideGeo).apply();
             loadProfileChannels();
         }));
+        items.add(new ModalItem("Auto-Hide Dead Streams: " + (autoHideDead ? "ON" : "OFF"), () -> {
+            autoHideDead = !autoHideDead;
+            prefs.edit().putBoolean(KEY_AUTO_HIDE_DEAD, autoHideDead).apply();
+        }));
+        items.add(new ModalItem("Reset Dead Streams (" + deadUrls.size() + ")", () -> {
+            deadUrls.clear();
+            prefs.edit().putStringSet(KEY_DEAD_URLS, new HashSet<>()).apply();
+            loadProfileChannels();
+            Toast.makeText(this, "Dead streams restored", Toast.LENGTH_SHORT).show();
+        }));
+        items.add(new ModalItem("Add Custom M3U URL", this::showCustomM3uOverlay));
+        if (activeProfile == Profile.KIDS) {
+            String bt = kidsBedtimeMode == 1 ? "9 PM - 7 AM" : (kidsBedtimeMode == 2 ? "10 PM - 6 AM" : "OFF");
+            items.add(new ModalItem("Kids Bedtime Lock: " + bt, () -> {
+                kidsBedtimeMode = (kidsBedtimeMode + 1) % 3;
+                prefs.edit().putInt(KEY_KIDS_BEDTIME, kidsBedtimeMode).apply();
+                Toast.makeText(this, "Kids Bedtime updated", Toast.LENGTH_SHORT).show();
+            }));
+        }
+        items.add(new ModalItem("Export Backup (Favorites & Settings)", this::exportBackup));
+        items.add(new ModalItem("Import Backup", this::importBackup));
         items.add(new ModalItem("Unhide Channels (" + hiddenUrls.size() + ")", () -> {
             hiddenUrls.clear();
             prefs.edit().putStringSet("hidden_" + activeProfile.id, new HashSet<>()).apply();
@@ -1822,6 +1902,8 @@ public class MainActivity extends Activity {
         if (isPlayingScreen) {
             if (miniGuideList.getVisibility() == View.VISIBLE) {
                 miniGuideList.setVisibility(View.GONE);
+            } else if (!isPhoneDevice && !isMiniTv) {
+                toggleMiniTv(true);
             } else {
                 stopPlayback(true);
             }
@@ -1902,11 +1984,17 @@ public class MainActivity extends Activity {
             refreshTabsAndSelection();
             return;
         }
-        SourceOption src = SOURCES[sourceIdx];
+        SourceOption src = ("custom".equals(prefs.getString("src_key_" + activeProfile.id, "")))
+                ? new SourceOption("Custom M3U", "Custom", "custom_m3u", customM3uUrl)
+                : SOURCES[sourceIdx];
         File localFile = new File(getFilesDir(), src.key + ".m3u");
         if (localFile.exists() || "lang_tam".equals(src.key)) {
             allChannels.clear();
-            for (Channel ch : parseM3u(src)) if (!hiddenUrls.contains(ch.url)) allChannels.add(ch);
+            for (Channel ch : parseM3u(src)) {
+                if (!hiddenUrls.contains(ch.url) && (!autoHideDead || !deadUrls.contains(ch.url))) {
+                    allChannels.add(ch);
+                }
+            }
             refreshTabsAndSelection();
         } else {
             downloadSingleSource(src);
@@ -2350,6 +2438,229 @@ public class MainActivity extends Activity {
             }
             mainHandler.post(() -> Toast.makeText(this, "Download failed", Toast.LENGTH_SHORT).show());
         });
+    }
+
+    private boolean isKidsBedtimeNow() {
+        if (activeProfile != Profile.KIDS || kidsBedtimeMode == 0) return false;
+        int hr = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        if (kidsBedtimeMode == 1) return hr >= 21 || hr < 7;
+        return hr >= 22 || hr < 6;
+    }
+
+    private void toggleMiniTv(boolean mini) {
+        isMiniTv = mini;
+        if (mini) {
+            mainContainer.setVisibility(View.VISIBLE);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(300), dp(169));
+            lp.gravity = Gravity.BOTTOM | Gravity.END;
+            lp.setMargins(0, 0, dp(24), dp(24));
+            playerOverlay.setLayoutParams(lp);
+            playerOsd.setVisibility(View.GONE);
+            playerOverlay.setOnClickListener(v -> toggleMiniTv(false));
+        } else {
+            mainContainer.setVisibility(View.GONE);
+            playerOverlay.setLayoutParams(new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            playerOverlay.setOnClickListener(null);
+        }
+    }
+
+    private void enterPipNow() {
+        if (isPlayingScreen && android.os.Build.VERSION.SDK_INT >= 26) {
+            enterPictureInPictureMode(new PictureInPictureParams.Builder()
+                    .setAspectRatio(new Rational(16, 9)).build());
+        }
+    }
+
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (isPhoneDevice && isPlayingScreen) enterPipNow();
+    }
+
+    @Override
+    public void onPictureInPictureModeChanged(boolean inPip, Configuration newConfig) {
+        super.onPictureInPictureModeChanged(inPip, newConfig);
+        if (touchControls != null) touchControls.setVisibility(inPip ? View.GONE : (isPhoneDevice ? View.VISIBLE : View.GONE));
+        if (inPip) {
+            playerOsd.setVisibility(View.GONE);
+            miniGuideList.setVisibility(View.GONE);
+        }
+    }
+
+    private void setupPlayerTouchGestures() {
+        final float[] startY = {0f};
+        final float[] startX = {0f};
+        final boolean[] moved = {false};
+        playerView.setOnTouchListener((v, e) -> {
+            if (!isPhoneDevice) return false;
+            if (e.getAction() == MotionEvent.ACTION_DOWN) {
+                startX[0] = e.getX();
+                startY[0] = e.getY();
+                moved[0] = false;
+                return true;
+            } else if (e.getAction() == MotionEvent.ACTION_MOVE) {
+                float dy = startY[0] - e.getY();
+                if (Math.abs(dy) > dp(16)) {
+                    moved[0] = true;
+                    startY[0] = e.getY();
+                    if (startX[0] < v.getWidth() / 2f) {
+                        WindowManager.LayoutParams lp = getWindow().getAttributes();
+                        float cur = lp.screenBrightness < 0 ? 0.5f : lp.screenBrightness;
+                        float next = Math.max(0.05f, Math.min(1f, cur + (dy / 400f)));
+                        lp.screenBrightness = next;
+                        getWindow().setAttributes(lp);
+                        showPlayerOsd("Brightness: " + Math.round(next * 100) + "%");
+                    } else {
+                        AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+                        if (am != null) {
+                            am.adjustStreamVolume(AudioManager.STREAM_MUSIC,
+                                    dy > 0 ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, 0);
+                            int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                            int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+                            showPlayerOsd("Volume: " + Math.round(cur * 100f / Math.max(1, max)) + "%");
+                        }
+                    }
+                }
+                return true;
+            } else if (e.getAction() == MotionEvent.ACTION_UP && !moved[0]) {
+                if (touchControls != null) {
+                    touchControls.setVisibility(touchControls.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+                }
+                return true;
+            }
+            return false;
+        });
+    }
+
+    private void showTracksOverlay() {
+        if (exoPlayer == null) return;
+        Tracks tracks = exoPlayer.getCurrentTracks();
+        List<ModalItem> items = new ArrayList<>();
+        int aIdx = 1;
+        for (Tracks.Group g : tracks.getGroups()) {
+            if (g.getType() == C.TRACK_TYPE_AUDIO) {
+                for (int i = 0; i < g.length; i++) {
+                    String lang = g.getTrackFormat(i).language;
+                    String lbl = "Audio Track " + (aIdx++) + (lang != null ? " (" + lang + ")" : "");
+                    items.add(new ModalItem(lbl, () -> {
+                        exoPlayer.setTrackSelectionParameters(exoPlayer.getTrackSelectionParameters()
+                                .buildUpon().setPreferredAudioLanguage(lang).build());
+                    }));
+                }
+            }
+        }
+        items.add(new ModalItem("Subtitles: Toggle Off", () -> exoPlayer.setTrackSelectionParameters(
+                exoPlayer.getTrackSelectionParameters().buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build())));
+        items.add(new ModalItem("Subtitles: Auto", () -> exoPlayer.setTrackSelectionParameters(
+                exoPlayer.getTrackSelectionParameters().buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).build())));
+        showBrandedMenu("Audio & Subtitles", items);
+    }
+
+    private void showCustomM3uOverlay() {
+        modalOverlay.removeAllViews();
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(22), dp(20), dp(22), dp(20));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.parseColor("#F5141426"));
+        bg.setCornerRadius(dp(18));
+        bg.setStroke(dp(1), BORDER_SUBTLE);
+        box.setBackground(bg);
+
+        TextView t = new TextView(this);
+        t.setText("Custom M3U Playlist URL");
+        t.setTextColor(TEXT_PRIMARY);
+        t.setTextSize(18);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setPadding(0, 0, 0, dp(10));
+        box.addView(t);
+
+        EditText input = new EditText(this);
+        input.setText(customM3uUrl);
+        input.setTextColor(TEXT_PRIMARY);
+        input.setHint("https://.../playlist.m3u");
+        input.setHintTextColor(TEXT_MUTED);
+        box.addView(input);
+
+        Button save = makePillButton("Load Playlist", 14);
+        save.setOnClickListener(v -> {
+            customM3uUrl = input.getText().toString().trim();
+            modalOverlay.setVisibility(View.GONE);
+            if (!customM3uUrl.isEmpty()) {
+                prefs.edit().putString(KEY_CUSTOM_M3U, customM3uUrl)
+                        .putString("src_key_" + activeProfile.id, "custom").apply();
+                phoneSourceBtn.setText("Custom");
+                railSourceBtn.setText("Custom");
+                downloadSingleSource(new SourceOption("Custom M3U", "Custom", "custom_m3u", customM3uUrl));
+            }
+        });
+        box.addView(save);
+        FrameLayout.LayoutParams boxLp = new FrameLayout.LayoutParams(
+                dp(isPhoneDevice ? 310 : 440), ViewGroup.LayoutParams.WRAP_CONTENT);
+        boxLp.gravity = Gravity.CENTER;
+        modalOverlay.addView(box, boxLp);
+        modalOverlay.setVisibility(View.VISIBLE);
+    }
+
+    private File getBackupFile() {
+        File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+        if (dir != null && (dir.exists() || dir.mkdirs()) && dir.canWrite()) {
+            return new File(dir, "NA-ip-tv-backup.json");
+        }
+        return new File(getExternalFilesDir(null), "NA-ip-tv-backup.json");
+    }
+
+    private void exportBackup() {
+        try {
+            JSONObject root = new JSONObject();
+            root.put("customM3uUrl", customM3uUrl);
+            JSONObject favObj = new JSONObject();
+            for (Profile p : Profile.values()) {
+                favObj.put(p.id, new JSONArray(prefs.getStringSet("favs_" + p.id, new HashSet<>())));
+            }
+            root.put("favorites", favObj);
+            File out = getBackupFile();
+            try (FileOutputStream fos = new FileOutputStream(out)) {
+                fos.write(root.toString(2).getBytes());
+            }
+            Toast.makeText(this, "Saved: " + out.getAbsolutePath(), Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "Export failed", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void importBackup() {
+        try {
+            File f = getBackupFile();
+            if (!f.exists()) {
+                Toast.makeText(this, "No backup file found", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(f)));
+            StringBuilder sb = new StringBuilder();
+            String l;
+            while ((l = br.readLine()) != null) sb.append(l);
+            JSONObject root = new JSONObject(sb.toString());
+            customM3uUrl = root.optString("customM3uUrl", "");
+            SharedPreferences.Editor ed = prefs.edit().putString(KEY_CUSTOM_M3U, customM3uUrl);
+            JSONObject favObj = root.optJSONObject("favorites");
+            if (favObj != null) {
+                for (Profile p : Profile.values()) {
+                    JSONArray arr = favObj.optJSONArray(p.id);
+                    if (arr != null) {
+                        Set<String> s = new HashSet<>();
+                        for (int i = 0; i < arr.length(); i++) s.add(arr.getString(i));
+                        ed.putStringSet("favs_" + p.id, s);
+                    }
+                }
+            }
+            ed.apply();
+            enterProfile(activeProfile);
+            Toast.makeText(this, "Backup restored!", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "Import failed", Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override
