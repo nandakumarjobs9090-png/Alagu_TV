@@ -15,6 +15,7 @@ import android.media.AudioManager;
 import android.os.Environment;
 import android.util.Rational;
 import android.view.MotionEvent;
+import android.view.ScaleGestureDetector;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -60,6 +61,7 @@ import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.Tracks;
+import androidx.media3.common.VideoSize;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.PlayerView;
@@ -257,12 +259,22 @@ public class MainActivity extends Activity {
     private TextView playerOsd;
     private LinearLayout touchControls;
     private Button aspectBtn;
+    private Button pauseBtn;
+    private Button muteBtn;
+    private Button bgAudioBtn;
+    private Button unlockPill;
     private ListView miniGuideList;
     private ArrayAdapter<Channel> miniGuideAdapter;
     private ExoPlayer exoPlayer;
     private boolean isPlayingScreen = false;
     private boolean isMiniTv = false;
-    private boolean fillAspect = false;
+    private boolean isTouchLocked = false;
+    private boolean isMuted = false;
+    private boolean bgAudioEnabled = false;
+    private int aspectMode = 0; // 0=Fit, 1=Fill, 2=Stretch
+    private float pinchScale = 1.0f;
+    private ScaleGestureDetector scaleDetector;
+    private String liveResolution = "";
     private boolean retriedStream = false;
     private int playingIdx = 0;
 
@@ -1366,51 +1378,86 @@ public class MainActivity extends Activity {
         playerOverlay.addView(playerOsd, osdLp);
 
         touchControls = new LinearLayout(this);
-        touchControls.setOrientation(LinearLayout.HORIZONTAL);
+        touchControls.setOrientation(LinearLayout.VERTICAL);
         touchControls.setGravity(Gravity.CENTER);
-        touchControls.setPadding(dp(10), dp(8), dp(10), dp(8));
+        touchControls.setPadding(dp(12), dp(8), dp(12), dp(8));
         GradientDrawable tcBg = new GradientDrawable();
-        tcBg.setColor(Color.parseColor("#D908080C"));
-        tcBg.setCornerRadius(dp(22));
-        tcBg.setStroke(1, BORDER_SUBTLE);
+        tcBg.setColor(Color.parseColor("#E608080C"));
+        tcBg.setCornerRadius(dp(20));
+        tcBg.setStroke(1, Color.parseColor("#26FFFFFF"));
         touchControls.setBackground(tcBg);
 
-        Button tcPrev = makePillButton("Prev", 13);
+        LinearLayout tcRow1 = new LinearLayout(this);
+        tcRow1.setOrientation(LinearLayout.HORIZONTAL);
+        tcRow1.setGravity(Gravity.CENTER);
+        Button tcPrev = makePillButton("Prev", 12);
         tcPrev.setOnClickListener(v -> {
             if (!shownChannels.isEmpty()) playChannelAt((playingIdx - 1 + shownChannels.size()) % shownChannels.size());
         });
-        Button tcGuide = makePillButton("Channels", 13);
+        pauseBtn = makePillButton("Pause", 12);
+        pauseBtn.setOnClickListener(v -> togglePlayPause());
+        muteBtn = makePillButton("Mute", 12);
+        muteBtn.setOnClickListener(v -> toggleMute());
+        Button tcNext = makePillButton("Next", 12);
+        tcNext.setOnClickListener(v -> {
+            if (!shownChannels.isEmpty()) playChannelAt((playingIdx + 1) % shownChannels.size());
+        });
+        Button tcBack = makePillButton("Exit", 12);
+        tcBack.setOnClickListener(v -> stopPlayback(true));
+        tcRow1.addView(tcPrev);
+        tcRow1.addView(pauseBtn);
+        tcRow1.addView(muteBtn);
+        tcRow1.addView(tcNext);
+        tcRow1.addView(tcBack);
+
+        LinearLayout tcRow2 = new LinearLayout(this);
+        tcRow2.setOrientation(LinearLayout.HORIZONTAL);
+        tcRow2.setGravity(Gravity.CENTER);
+        tcRow2.setPadding(0, dp(6), 0, 0);
+        Button tcGuide = makePillButton("Channels", 12);
         tcGuide.setOnClickListener(v -> {
             miniGuideAdapter.notifyDataSetChanged();
             miniGuideList.setVisibility(miniGuideList.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
         });
-        aspectBtn = makePillButton("Fit", 13);
+        aspectBtn = makePillButton("Fit", 12);
         aspectBtn.setOnClickListener(v -> toggleAspectRatio());
-        Button tcTracks = makePillButton("Audio", 13);
+        Button tcTracks = makePillButton("Audio", 12);
         tcTracks.setOnClickListener(v -> showTracksOverlay());
-        Button tcPip = makePillButton("PiP", 13);
+        Button tcPip = makePillButton("PiP", 12);
         tcPip.setOnClickListener(v -> enterPipNow());
-        Button tcNext = makePillButton("Next", 13);
-        tcNext.setOnClickListener(v -> {
-            if (!shownChannels.isEmpty()) playChannelAt((playingIdx + 1) % shownChannels.size());
+        bgAudioBtn = makePillButton("Bg: OFF", 12);
+        bgAudioBtn.setOnClickListener(v -> {
+            bgAudioEnabled = !bgAudioEnabled;
+            bgAudioBtn.setText(bgAudioEnabled ? "Bg: ON" : "Bg: OFF");
+            Toast.makeText(this, "Background Audio " + (bgAudioEnabled ? "ON" : "OFF"), Toast.LENGTH_SHORT).show();
         });
-        Button tcBack = makePillButton("Exit", 13);
-        tcBack.setOnClickListener(v -> stopPlayback(true));
+        Button tcLock = makePillButton("Lock", 12);
+        tcLock.setOnClickListener(v -> setTouchLock(true));
+        tcRow2.addView(tcGuide);
+        tcRow2.addView(aspectBtn);
+        tcRow2.addView(tcTracks);
+        tcRow2.addView(tcPip);
+        tcRow2.addView(bgAudioBtn);
+        tcRow2.addView(tcLock);
 
-        touchControls.addView(tcPrev);
-        touchControls.addView(tcGuide);
-        touchControls.addView(aspectBtn);
-        touchControls.addView(tcTracks);
-        touchControls.addView(tcPip);
-        touchControls.addView(tcNext);
-        touchControls.addView(tcBack);
+        touchControls.addView(tcRow1);
+        touchControls.addView(tcRow2);
 
         FrameLayout.LayoutParams tcLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tcLp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        tcLp.setMargins(0, 0, 0, dp(22));
+        tcLp.setMargins(dp(12), 0, dp(12), dp(18));
         touchControls.setVisibility(isPhoneDevice ? View.VISIBLE : View.GONE);
         playerOverlay.addView(touchControls, tcLp);
+
+        unlockPill = makePillButton("Unlock Screen", 13);
+        unlockPill.setVisibility(View.GONE);
+        unlockPill.setOnClickListener(v -> setTouchLock(false));
+        FrameLayout.LayoutParams ulp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(38));
+        ulp.gravity = Gravity.TOP | Gravity.END;
+        ulp.setMargins(0, dp(24), dp(24), 0);
+        playerOverlay.addView(unlockPill, ulp);
 
         miniGuideList = new ListView(this);
         miniGuideList.setBackgroundColor(Color.parseColor("#EB08080C"));
@@ -1442,11 +1489,49 @@ public class MainActivity extends Activity {
     }
 
     private void toggleAspectRatio() {
-        fillAspect = !fillAspect;
-        playerView.setResizeMode(fillAspect
-                ? AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                : AspectRatioFrameLayout.RESIZE_MODE_FIT);
-        aspectBtn.setText(fillAspect ? "Fill" : "Fit");
+        aspectMode = (aspectMode + 1) % 3;
+        pinchScale = 1.0f;
+        playerView.setScaleX(1f);
+        playerView.setScaleY(1f);
+        if (aspectMode == 0) {
+            playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
+            aspectBtn.setText("Fit");
+        } else if (aspectMode == 1) {
+            playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
+            aspectBtn.setText("Fill");
+        } else {
+            playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
+            aspectBtn.setText("Stretch");
+        }
+        showPlayerOsd("Aspect: " + aspectBtn.getText());
+    }
+
+    private void togglePlayPause() {
+        if (exoPlayer == null) return;
+        if (exoPlayer.isPlaying()) {
+            exoPlayer.pause();
+            if (pauseBtn != null) pauseBtn.setText("Play");
+            showPlayerOsd("Paused");
+        } else {
+            exoPlayer.play();
+            if (pauseBtn != null) pauseBtn.setText("Pause");
+            showPlayerOsd("Playing");
+        }
+    }
+
+    private void toggleMute() {
+        if (exoPlayer == null) return;
+        isMuted = !isMuted;
+        exoPlayer.setVolume(isMuted ? 0f : 1f);
+        if (muteBtn != null) muteBtn.setText(isMuted ? "Unmute" : "Mute");
+        showPlayerOsd(isMuted ? "Muted" : "Audio On");
+    }
+
+    private void setTouchLock(boolean lock) {
+        isTouchLocked = lock;
+        if (touchControls != null) touchControls.setVisibility(lock ? View.GONE : View.VISIBLE);
+        if (unlockPill != null) unlockPill.setVisibility(lock ? View.VISIBLE : View.GONE);
+        showPlayerOsd(lock ? "Screen Locked" : "Screen Unlocked");
     }
 
     private void ensurePlayer() {
@@ -1458,6 +1543,15 @@ public class MainActivity extends Activity {
                 public void onPlaybackStateChanged(int state) {
                     playerSpinner.setVisibility(state == Player.STATE_BUFFERING ? View.VISIBLE : View.GONE);
                     if (state == Player.STATE_READY) retriedStream = false;
+                }
+
+                @Override
+                public void onVideoSizeChanged(VideoSize videoSize) {
+                    if (videoSize.height > 0 && isPlayingScreen && playingIdx < shownChannels.size()) {
+                        liveResolution = videoSize.height + "p";
+                        showPlayerOsd(String.format(Locale.US, "%02d  %s  •  %s",
+                                playingIdx + 1, shownChannels.get(playingIdx).name, liveResolution));
+                    }
                 }
 
                 @Override
@@ -1520,6 +1614,14 @@ public class MainActivity extends Activity {
         if (isPhoneDevice) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         ensurePlayer();
         isPlayingScreen = true;
+        isTouchLocked = false;
+        pinchScale = 1.0f;
+        liveResolution = "";
+        playerView.setScaleX(1f);
+        playerView.setScaleY(1f);
+        if (pauseBtn != null) pauseBtn.setText("Pause");
+        if (unlockPill != null) unlockPill.setVisibility(View.GONE);
+        if (touchControls != null) touchControls.setVisibility(isPhoneDevice ? View.VISIBLE : View.GONE);
         mainContainer.setVisibility(View.GONE);
         playerOverlay.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -1928,6 +2030,14 @@ public class MainActivity extends Activity {
             return true;
         }
         if (isPlayingScreen && miniGuideList.getVisibility() == View.GONE) {
+            if (keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || keyCode == KeyEvent.KEYCODE_SPACE) {
+                togglePlayPause();
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_VOLUME_MUTE || keyCode == KeyEvent.KEYCODE_M) {
+                toggleMute();
+                return true;
+            }
             if (keyCode == KeyEvent.KEYCODE_CHANNEL_UP || keyCode == KeyEvent.KEYCODE_DPAD_UP) {
                 if (!shownChannels.isEmpty()) playChannelAt((playingIdx + 1) % shownChannels.size());
                 return true;
@@ -1996,6 +2106,22 @@ public class MainActivity extends Activity {
                 }
             }
             refreshTabsAndSelection();
+            // 24-hour background auto-sync if cached playlist is older than 24h
+            if (localFile.exists() && System.currentTimeMillis() - localFile.lastModified() > 24L * 60 * 60 * 1000L) {
+                executor.execute(() -> {
+                    if (downloadToFile(src)) {
+                        mainHandler.post(() -> {
+                            allChannels.clear();
+                            for (Channel ch : parseM3u(src)) {
+                                if (!hiddenUrls.contains(ch.url) && (!autoHideDead || !deadUrls.contains(ch.url))) {
+                                    allChannels.add(ch);
+                                }
+                            }
+                            refreshTabsAndSelection();
+                        });
+                    }
+                });
+            }
         } else {
             downloadSingleSource(src);
         }
@@ -2489,11 +2615,33 @@ public class MainActivity extends Activity {
     }
 
     private void setupPlayerTouchGestures() {
+        scaleDetector = new ScaleGestureDetector(this, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            @Override
+            public boolean onScale(ScaleGestureDetector detector) {
+                if (isTouchLocked) return false;
+                pinchScale = Math.max(1.0f, Math.min(2.5f, pinchScale * detector.getScaleFactor()));
+                playerView.setScaleX(pinchScale);
+                playerView.setScaleY(pinchScale);
+                showPlayerOsd("Zoom: " + Math.round(pinchScale * 100) + "%");
+                return true;
+            }
+        });
         final float[] startY = {0f};
         final float[] startX = {0f};
         final boolean[] moved = {false};
         playerView.setOnTouchListener((v, e) -> {
             if (!isPhoneDevice) return false;
+            scaleDetector.onTouchEvent(e);
+            if (isTouchLocked) {
+                if (e.getAction() == MotionEvent.ACTION_UP && unlockPill != null) {
+                    unlockPill.setVisibility(unlockPill.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+                }
+                return true;
+            }
+            if (e.getPointerCount() > 1) {
+                moved[0] = true;
+                return true;
+            }
             if (e.getAction() == MotionEvent.ACTION_DOWN) {
                 startX[0] = e.getX();
                 startY[0] = e.getY();
@@ -2666,7 +2814,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
-        if (exoPlayer != null && isPlayingScreen) exoPlayer.pause();
+        if (exoPlayer != null && isPlayingScreen && !bgAudioEnabled) exoPlayer.pause();
     }
 
     @Override

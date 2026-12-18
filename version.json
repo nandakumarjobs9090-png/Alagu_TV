@@ -1,6 +1,6 @@
 {
-  "versionCode": 11,
-  "versionName": "3.8",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.8.apk",
-  "notes": "Added PiP, Mini-TV preview, swipe brightness/volume, audio/subtitle tracks, custom M3U, dead-stream auto-hide, backup/restore, and Kids bedtime lock."
+  "versionCode": 12,
+  "versionName": "3.9",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.9.apk",
+  "notes": "Added MX-style Play/Pause, Mute, Stretch aspect, Pinch-to-Zoom, Screen Lock, Background Audio, live resolution OSD, and 24h playlist auto-sync."
 }
