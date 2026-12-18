@@ -1,5 +1,9 @@
 package com.local.tamiltv;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -24,6 +28,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -161,6 +166,7 @@ public class MainActivity extends Activity {
     private static final String KEY_STARTUP_PROFILE = "startup_profile";
     private static final String KEY_HIDE_GEO = "hide_geo";
     private static final String KEY_AUTO_LOC_DONE = "auto_loc_done";
+    private static final String KEY_SKIP_INTRO = "skip_intro";
     private static final String LOCK_PIN = "0000";
     private static final String UPDATE_JSON_URL =
             "https://raw.githubusercontent.com/nandakumarjobs9090-png/NA_ip-tv/main/version.json";
@@ -311,7 +317,97 @@ public class MainActivity extends Activity {
         } else {
             enterProfile(parseProfile(startup));
         }
+        if (!prefs.getBoolean(KEY_SKIP_INTRO, false)) {
+            playIntroSplash();
+        }
         checkForUpdates(false);
+    }
+
+    private void playIntroSplash() {
+        FrameLayout splash = new FrameLayout(this);
+        splash.setBackgroundColor(Color.parseColor("#08080C"));
+        splash.setClickable(true);
+
+        View glow = new View(this);
+        GradientDrawable glowBg = new GradientDrawable();
+        glowBg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        glowBg.setGradientRadius(dp(180));
+        glowBg.setColors(new int[]{Color.parseColor("#88E9B949"), Color.parseColor("#00E9B949")});
+        glow.setBackground(glowBg);
+        glow.setAlpha(0f);
+        FrameLayout.LayoutParams gLp = new FrameLayout.LayoutParams(dp(360), dp(360));
+        gLp.gravity = Gravity.CENTER;
+        splash.addView(glow, gLp);
+
+        LinearLayout center = new LinearLayout(this);
+        center.setOrientation(LinearLayout.VERTICAL);
+        center.setGravity(Gravity.CENTER);
+
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(R.drawable.app_icon);
+        icon.setAlpha(0f);
+        icon.setScaleX(0.55f);
+        icon.setScaleY(0.55f);
+        LinearLayout.LayoutParams iLp = new LinearLayout.LayoutParams(dp(110), dp(110));
+        iLp.setMargins(0, 0, 0, dp(20));
+        center.addView(icon, iLp);
+
+        TextView word = new TextView(this);
+        word.setText("NA-ip tv");
+        word.setTextColor(Color.parseColor("#E9B949"));
+        word.setTextSize(34);
+        word.setTypeface(Typeface.DEFAULT_BOLD);
+        word.setGravity(Gravity.CENTER);
+        word.setAlpha(0f);
+        word.setTranslationY(dp(18));
+        center.addView(word);
+
+        TextView tag = new TextView(this);
+        tag.setText("STREAM  •  WITHOUT  LIMITS");
+        tag.setTextColor(TEXT_MUTED);
+        tag.setTextSize(13);
+        tag.setLetterSpacing(0.26f);
+        tag.setGravity(Gravity.CENTER);
+        tag.setAlpha(0f);
+        tag.setTranslationY(dp(14));
+        tag.setPadding(0, dp(8), 0, 0);
+        center.addView(tag);
+
+        FrameLayout.LayoutParams cLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cLp.gravity = Gravity.CENTER;
+        splash.addView(center, cLp);
+        rootStack.addView(splash);
+
+        DecelerateInterpolator ease = new DecelerateInterpolator(2f);
+        AnimatorSet inSet = new AnimatorSet();
+        inSet.playTogether(
+                ObjectAnimator.ofFloat(glow, "alpha", 0f, 0.85f, 0.45f).setDuration(1200),
+                ObjectAnimator.ofFloat(glow, "scaleX", 0.6f, 1.15f, 1f).setDuration(1200),
+                ObjectAnimator.ofFloat(glow, "scaleY", 0.6f, 1.15f, 1f).setDuration(1200),
+                ObjectAnimator.ofFloat(icon, "alpha", 0f, 1f).setDuration(700),
+                ObjectAnimator.ofFloat(icon, "scaleX", 0.55f, 1.06f, 1f).setDuration(900),
+                ObjectAnimator.ofFloat(icon, "scaleY", 0.55f, 1.06f, 1f).setDuration(900)
+        );
+        inSet.setInterpolator(ease);
+        inSet.start();
+
+        word.animate().alpha(1f).translationY(0f).setStartDelay(350).setDuration(650).setInterpolator(ease).start();
+        tag.animate().alpha(1f).translationY(0f).setStartDelay(550).setDuration(650).setInterpolator(ease).start();
+
+        mainHandler.postDelayed(() -> {
+            splash.animate()
+                    .alpha(0f)
+                    .scaleX(1.08f)
+                    .scaleY(1.08f)
+                    .setDuration(420)
+                    .setListener(new AnimatorListenerAdapter() {
+                        @Override
+                        public void onAnimationEnd(Animator animation) {
+                            rootStack.removeView(splash);
+                        }
+                    }).start();
+        }, 1850);
     }
 
     private Profile parseProfile(String id) {
@@ -1447,6 +1543,11 @@ public class MainActivity extends Activity {
             hiddenUrls.clear();
             prefs.edit().putStringSet("hidden_" + activeProfile.id, new HashSet<>()).apply();
             loadProfileChannels();
+        }));
+        boolean skipIntro = prefs.getBoolean(KEY_SKIP_INTRO, false);
+        items.add(new ModalItem("Opening Animation: " + (skipIntro ? "OFF" : "ON"), () -> {
+            prefs.edit().putBoolean(KEY_SKIP_INTRO, !skipIntro).apply();
+            Toast.makeText(this, "Opening Animation " + (!skipIntro ? "OFF" : "ON"), Toast.LENGTH_SHORT).show();
         }));
         items.add(new ModalItem("Check for Updates", () -> checkForUpdates(true)));
         items.add(new ModalItem("Clear Cached Logos", () -> {
