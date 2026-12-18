@@ -823,8 +823,8 @@ public class MainActivity extends Activity {
             logoBox.setBackground(lbg);
 
             TextView fallbackView = new TextView(MainActivity.this);
-            fallbackView.setTextColor(Color.parseColor("#1E293B"));
-            fallbackView.setTextSize(26);
+            fallbackView.setTextColor(Color.parseColor("#66FFFFFF"));
+            fallbackView.setTextSize(34);
             fallbackView.setTypeface(Typeface.DEFAULT_BOLD);
             fallbackView.setGravity(Gravity.CENTER);
             logoBox.addView(fallbackView, new FrameLayout.LayoutParams(
@@ -833,22 +833,28 @@ public class MainActivity extends Activity {
             ImageView logoView = new ImageView(MainActivity.this);
             logoView.setScaleType(ImageView.ScaleType.FIT_CENTER);
             logoView.setPadding(dp(10), dp(10), dp(10), dp(10));
-            logoBox.addView(logoView, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            GradientDrawable logoStageBg = new GradientDrawable();
+            logoStageBg.setColor(Color.parseColor("#F2FFFFFF"));
+            logoStageBg.setCornerRadius(dp(12));
+            logoView.setBackground(logoStageBg);
+            FrameLayout.LayoutParams lvLp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            lvLp.setMargins(dp(18), dp(22), dp(18), dp(14));
+            logoBox.addView(logoView, lvLp);
 
             TextView badgeView = new TextView(MainActivity.this);
             badgeView.setTextColor(TEXT_PRIMARY);
-            badgeView.setTextSize(11);
+            badgeView.setTextSize(10);
             badgeView.setTypeface(Typeface.DEFAULT_BOLD);
             badgeView.setPadding(dp(7), dp(2), dp(7), dp(2));
             GradientDrawable bb = new GradientDrawable();
-            bb.setColor(Color.parseColor("#CC0F172A"));
-            bb.setCornerRadius(dp(6));
+            bb.setColor(Color.parseColor("#B3000000"));
+            bb.setCornerRadius(dp(10));
             badgeView.setBackground(bb);
             FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             bp.gravity = Gravity.TOP | Gravity.START;
-            bp.setMargins(dp(6), dp(6), 0, 0);
+            bp.setMargins(dp(7), dp(7), 0, 0);
             logoBox.addView(badgeView, bp);
 
             TextView favView = new TextView(MainActivity.this);
@@ -880,7 +886,7 @@ public class MainActivity extends Activity {
 
             // Fixed 16:9-ish logo stage height for uniform grid alignment
             card.addView(logoBox, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(isPhoneDevice ? 88 : 108)));
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(isPhoneDevice ? 112 : 122)));
 
             // Fixed 2-line TextView so all cards have identical height!
             TextView nameView = new TextView(MainActivity.this);
@@ -899,11 +905,20 @@ public class MainActivity extends Activity {
         @Override
         public void onBindViewHolder(VH h, int pos) {
             Channel ch = shownChannels.get(pos);
-            h.badgeView.setText(String.format(Locale.US, "%02d", pos + 1));
+            h.badgeView.setText(String.format(Locale.US, "%02d  LIVE", pos + 1));
             h.nameView.setTextSize(cardTextSp);
             h.nameView.setText(ch.name);
             h.fallbackView.setText(makeInitials(ch.name));
-            h.qualityView.setText(ch.quality.isEmpty() ? "LIVE" : ch.quality);
+            h.qualityView.setText(ch.quality.isEmpty() ? "HD" : ch.quality);
+
+            float hue = Math.abs(ch.name.hashCode() % 360);
+            int topHue = Color.HSVToColor(new float[]{hue, 0.55f, 0.32f});
+            int botHue = Color.parseColor("#0B0B14");
+            GradientDrawable artBg = new GradientDrawable(
+                    GradientDrawable.Orientation.TR_BL, new int[]{topHue, botHue});
+            artBg.setCornerRadius(dp(14));
+            artBg.setStroke(1, Color.parseColor("#1AFFFFFF"));
+            h.logoBox.setBackground(artBg);
 
             boolean isFav = favorites.contains(ch.url);
             h.favView.setVisibility(isFav ? View.VISIBLE : View.GONE);

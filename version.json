@@ -1,6 +1,6 @@
 {
-  "versionCode": 6,
-  "versionName": "3.3",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.3.apk",
-  "notes": "Polished profile screen alignment, rounded-square avatars, and no border clipping."
+  "versionCode": 7,
+  "versionName": "3.4",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v3.4.apk",
+  "notes": "Upgraded channel tiles with procedural color-glow artwork, LIVE badges, and elevated logo stages."
 }
