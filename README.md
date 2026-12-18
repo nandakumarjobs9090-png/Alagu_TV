@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/na-ip-tv-logo-dark.svg" alt="NA-ip tv — Stream Without Limits" width="520">
+<img src="docs/assets/alagu-tv-logo-dark.svg" alt="Alagu TV (AL TV) — Stream Without Limits" width="520">
 
 <br/>
 
@@ -8,9 +8,9 @@
 
 <br/>
 
-[![Version](https://img.shields.io/badge/Version-4.0-E9B949?style=for-the-badge&logo=android&logoColor=08080C)](releases/NA-ip-tv-v4.0.apk)
+[![Version](https://img.shields.io/badge/Version-4.1-E9B949?style=for-the-badge&logo=android&logoColor=08080C)](releases/Alagu-TV-v4.1.apk)
 [![Website](https://img.shields.io/badge/Website-Live%20on%20Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=08080C)](https://na-ip-tv-app.web.app)
-[![Platform](https://img.shields.io/badge/Android-8.0%2B%20(TV%20%26%20Mobile)-25233D?style=for-the-badge&logo=androidtv&logoColor=white)](releases/NA-ip-tv-v4.0.apk)
+[![Platform](https://img.shields.io/badge/Android-8.0%2B%20(TV%20%26%20Mobile)-25233D?style=for-the-badge&logo=androidtv&logoColor=white)](releases/Alagu-TV-v4.1.apk)
 [![Player](https://img.shields.io/badge/Player-Media3%20ExoPlayer-6366F1?style=for-the-badge)](app/build.gradle)
 [![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
 [![Privacy](https://img.shields.io/badge/Privacy-Zero%20Tracking-0EA5E9?style=for-the-badge)](PRIVACY.md)
@@ -27,8 +27,8 @@ One **universal APK (~1.6 MB)** works on both **Android TV / Google TV / Fire TV
 
 | Platform | Direct Download | Notes |
 |---|---|---|
-| **Android TV / Google TV / Fire TV** | [**Download NA-ip-tv-v4.0.apk**](https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v4.0.apk) | Left Navigation Rail, Mini-TV Corner Preview, Remote `CH+/CH-` & `0-9` Zapping |
-| **Android Mobile & Tablet** | [**Download NA-ip-tv-v4.0.apk**](https://github.com/nandakumarjobs9090-png/NA_ip-tv/raw/main/releases/NA-ip-tv-v4.0.apk) | Frosted Bottom Bar, PiP, Pinch-to-Zoom, Swipe Brightness/Volume, Screen Lock |
+| **Android TV / Google TV / Fire TV** | [**Download Alagu-TV-v4.1.apk**](https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v4.1.apk) | Left Navigation Rail, Mini-TV Corner Preview, Remote `CH+/CH-` & `0-9` Zapping |
+| **Android Mobile & Tablet** | [**Download Alagu-TV-v4.1.apk**](https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v4.1.apk) | Frosted Bottom Bar, PiP, Pinch-to-Zoom, Swipe Brightness/Volume, Screen Lock |
 | **Web Landing & Browser Player** | [**Open na-ip-tv-app.web.app**](https://na-ip-tv-app.web.app) | Live browser streaming (`hls.js`), EPG preview & direct APK download ([`index.html`](index.html)) |
 
 </div>
@@ -41,7 +41,7 @@ One **universal APK (~1.6 MB)** works on both **Android TV / Google TV / Fire TV
 
 | Android TV (`1920x1080`) | Android Mobile (`Portrait`) |
 | :---: | :---: |
-| <img src="docs/screenshots/tv-home.png" alt="NA-ip tv on Android TV" width="540"/> | <img src="docs/screenshots/phone-home.png" alt="NA-ip tv on Android Mobile" width="240"/> |
+| <img src="docs/screenshots/tv-home.png" alt="Alagu TV (AL TV) on Android TV" width="540"/> | <img src="docs/screenshots/phone-home.png" alt="Alagu TV (AL TV) on Android Mobile" width="240"/> |
 
 </div>
 
@@ -85,7 +85,7 @@ flowchart LR
   - `0–9` number keys to jump straight to any channel number
   - Hold `OK` on any card to **Favorite** or **Hide** a channel
 - **Mobile Friendly:** Auto-rotates to landscape fullscreen with **Picture-in-Picture (`PiP`)**, **Pinch-to-Zoom**, **Swipe Brightness/Volume**, **Touch Screen Lock**, **Background Audio (`Bg: ON`)**, and **Audio/Subtitles** track selector.
-- **Smart Playlists & Backup:** **Auto-Location** (`ipapi.co` + `TimeZone`), **24-hour background playlist auto-sync**, **Auto-Hide Dead Streams**, **Custom M3U URL**, **Export / Import Backup** (`NA-ip-tv-backup.json`), and **In-App Auto-Update** (`version.json`).
+- **Smart Playlists & Backup:** **Auto-Location** (`ipapi.co` + `TimeZone`), **24-hour background playlist auto-sync**, **Auto-Hide Dead Streams**, **Custom M3U URL**, **Export / Import Backup** (`Alagu-TV-backup.json`), and **In-App Auto-Update** (`version.json`).
 - **Kids Safety:** Dedicated **Kids** profile with **Watch Timer** and **Kids Bedtime Lock** (`9 PM–7 AM` / `10 PM–6 AM`).
 
 ---
@@ -96,7 +96,7 @@ All free-to-air live TV playlists and channel metadata are sourced from the open
 - **[iptv-org/awesome-iptv](https://github.com/iptv-org/awesome-iptv)** — curated IPTV resources & tools
 - **[iptv-org/iptv](https://github.com/iptv-org/iptv)** — publicly available M3U playlists by language and country
 
-> **Disclaimer:** `NA-ip tv` does not host, upload, or broadcast any video streams. It only plays publicly available free-to-air links indexed by `iptv-org`. Paid/DRM-protected commercial channels are not included.
+> **Disclaimer:** `Alagu TV` (`AL TV`) does not host, upload, or broadcast any video streams. It only plays publicly available free-to-air links indexed by `iptv-org`. Paid/DRM-protected commercial channels are not included.
 
 ---
 

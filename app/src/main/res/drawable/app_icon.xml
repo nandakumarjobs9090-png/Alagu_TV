@@ -17,7 +17,7 @@
         android:strokeWidth="3"
         android:strokeColor="#29FFFFFF" />
     <group android:translateX="-22" android:translateY="22">
-        <path android:pathData="M140,150 H184 V362 H140 Z M300,150 H344 V362 H300 Z M140,150 L184,150 L344,362 L300,362 Z">
+        <path android:pathData="M218,150 L266,150 L344,362 L298,362 L242,202 L186,362 L140,362 Z M184,274 H300 V310 H184 Z">
             <aapt:attr name="android:fillColor">
                 <gradient android:startX="140" android:startY="150" android:endX="344" android:endY="362" android:type="linear">
                     <item android:color="#FFFFFFFF" android:offset="0" />

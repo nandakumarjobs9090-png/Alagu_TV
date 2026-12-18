@@ -1,4 +1,4 @@
-# Disclaimer & Stream Sources — NA-ip tv
+# Disclaimer & Stream Sources — Alagu TV (AL TV)
 
 > **Important**
 >
@@ -8,7 +8,7 @@
 > - The developer is **not responsible** for the legality, accuracy, or availability of external content.
 
 ## Stream Sources
-By default, **`NA-ip tv`** loads publicly available free-to-air playlists from the open-source **`iptv-org`** community:
+By default, **`Alagu TV`** (**`AL TV`**) loads publicly available free-to-air playlists from the open-source **`iptv-org`** community:
 - **[iptv-org/iptv](https://github.com/iptv-org/iptv)** — public M3U playlists organized by language, country, and category
 - **[iptv-org/awesome-iptv](https://github.com/iptv-org/awesome-iptv)** — curated IPTV resources & tools
 

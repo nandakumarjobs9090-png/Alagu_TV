@@ -96,7 +96,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
-    // NA-ip tv Dark OLED Cinema Palette
+    // Alagu TV (AL TV) Dark OLED Cinema Palette
     private static final int BG_TOP = Color.parseColor("#08080C");
     private static final int SURFACE_CARD = Color.parseColor("#E016162A");
     private static final int SURFACE_CARD_FOCUS = Color.parseColor("#F525233D");
@@ -191,7 +191,7 @@ public class MainActivity extends Activity {
     private static final String KEY_KIDS_BEDTIME = "kids_bedtime";
     private static final String LOCK_PIN = "0000";
     private static final String UPDATE_JSON_URL =
-            "https://raw.githubusercontent.com/nandakumarjobs9090-png/NA_ip-tv/main/version.json";
+            "https://raw.githubusercontent.com/nandakumarjobs9090-png/Alagu_TV/main/version.json";
 
     private final LruCache<String, Bitmap> memCache = new LruCache<>(8 * 1024 * 1024) {
         @Override
@@ -401,7 +401,7 @@ public class MainActivity extends Activity {
         center.addView(icon, iLp);
 
         TextView word = new TextView(this);
-        word.setText("NA-ip tv");
+        word.setText("Alagu TV");
         word.setTextColor(Color.parseColor("#E9B949"));
         word.setTextSize(34);
         word.setTypeface(Typeface.DEFAULT_BOLD);
@@ -488,7 +488,7 @@ public class MainActivity extends Activity {
         brandRow.addView(brandIcon, biLp);
 
         TextView brand = new TextView(this);
-        brand.setText("NA-ip tv");
+        brand.setText("Alagu TV");
         brand.setTextColor(Color.parseColor("#E9B949"));
         brand.setTextSize(22);
         brand.setTypeface(Typeface.DEFAULT_BOLD);
@@ -605,7 +605,7 @@ public class MainActivity extends Activity {
         rLogo.setImageResource(R.drawable.app_icon);
         railBrand.addView(rLogo, new LinearLayout.LayoutParams(dp(34), dp(34)));
         TextView rTitle = new TextView(this);
-        rTitle.setText("  NA-ip tv");
+        rTitle.setText("  AL TV");
         rTitle.setTextColor(Color.parseColor("#E9B949"));
         rTitle.setTextSize(18);
         rTitle.setTypeface(Typeface.DEFAULT_BOLD);
@@ -2216,7 +2216,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection conn = (HttpURLConnection) new URL("https://ipapi.co/json/").openConnection();
                 conn.setConnectTimeout(3500);
                 conn.setReadTimeout(4500);
-                conn.setRequestProperty("User-Agent", "NA-iptv-Android");
+                conn.setRequestProperty("User-Agent", "AlaguTV-Android");
                 if (conn.getResponseCode() == 200) {
                     BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
                     StringBuilder sb = new StringBuilder();
@@ -2497,7 +2497,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_JSON_URL).openConnection();
                 conn.setConnectTimeout(5000);
                 conn.setReadTimeout(6000);
-                conn.setRequestProperty("User-Agent", "NA-iptv-Updater");
+                conn.setRequestProperty("User-Agent", "AlaguTV-Updater");
                 if (conn.getResponseCode() == 200) {
                     BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
                     StringBuilder sb = new StringBuilder();
@@ -2541,7 +2541,7 @@ public class MainActivity extends Activity {
                 conn.setConnectTimeout(10000);
                 conn.setReadTimeout(30000);
                 conn.setInstanceFollowRedirects(true);
-                conn.setRequestProperty("User-Agent", "NA-iptv-Updater");
+                conn.setRequestProperty("User-Agent", "AlaguTV-Updater");
                 if (conn.getResponseCode() == 200) {
                     try (InputStream is = conn.getInputStream(); FileOutputStream fos = new FileOutputStream(out)) {
                         byte[] buf = new byte[8192];
@@ -2755,9 +2755,9 @@ public class MainActivity extends Activity {
     private File getBackupFile() {
         File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
         if (dir != null && (dir.exists() || dir.mkdirs()) && dir.canWrite()) {
-            return new File(dir, "NA-ip-tv-backup.json");
+            return new File(dir, "Alagu-TV-backup.json");
         }
-        return new File(getExternalFilesDir(null), "NA-ip-tv-backup.json");
+        return new File(getExternalFilesDir(null), "Alagu-TV-backup.json");
     }
 
     private void exportBackup() {
