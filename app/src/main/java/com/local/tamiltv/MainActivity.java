@@ -1,14 +1,17 @@
 package com.local.tamiltv;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageInfo;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -33,6 +36,8 @@ import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.core.content.FileProvider;
 
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
@@ -157,6 +162,8 @@ public class MainActivity extends Activity {
     private static final String KEY_HIDE_GEO = "hide_geo";
     private static final String KEY_AUTO_LOC_DONE = "auto_loc_done";
     private static final String LOCK_PIN = "0000";
+    private static final String UPDATE_JSON_URL =
+            "https://raw.githubusercontent.com/nandakumarjobs9090-png/NA_ip-tv/main/version.json";
 
     private final LruCache<String, Bitmap> memCache = new LruCache<>(8 * 1024 * 1024) {
         @Override
@@ -304,6 +311,7 @@ public class MainActivity extends Activity {
         } else {
             enterProfile(parseProfile(startup));
         }
+        checkForUpdates(false);
     }
 
     private Profile parseProfile(String id) {
@@ -1440,6 +1448,7 @@ public class MainActivity extends Activity {
             prefs.edit().putStringSet("hidden_" + activeProfile.id, new HashSet<>()).apply();
             loadProfileChannels();
         }));
+        items.add(new ModalItem("Check for Updates", () -> checkForUpdates(true)));
         items.add(new ModalItem("Clear Cached Logos", () -> {
             memCache.evictAll();
             File[] files = getCacheDir().listFiles();
@@ -1894,6 +1903,85 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {
         }
         return result;
+    }
+
+    private void checkForUpdates(boolean manual) {
+        if (manual) Toast.makeText(this, "Checking for updates...", Toast.LENGTH_SHORT).show();
+        executor.execute(() -> {
+            try {
+                PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                int currentCode = pi.versionCode;
+                HttpURLConnection conn = (HttpURLConnection) new URL(UPDATE_JSON_URL).openConnection();
+                conn.setConnectTimeout(5000);
+                conn.setReadTimeout(6000);
+                conn.setRequestProperty("User-Agent", "NA-iptv-Updater");
+                if (conn.getResponseCode() == 200) {
+                    BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                    StringBuilder sb = new StringBuilder();
+                    String l;
+                    while ((l = br.readLine()) != null) sb.append(l);
+                    JSONObject obj = new JSONObject(sb.toString());
+                    int remoteCode = obj.optInt("versionCode", 0);
+                    String remoteName = obj.optString("versionName", "");
+                    String apkUrl = obj.optString("apkUrl", "");
+                    String notes = obj.optString("notes", "");
+                    mainHandler.post(() -> {
+                        if (remoteCode > currentCode && !apkUrl.isEmpty()) {
+                            List<ModalItem> opts = new ArrayList<>();
+                            opts.add(new ModalItem("Download & Install v" + remoteName, () -> downloadAndInstallApk(apkUrl)));
+                            if (!notes.isEmpty()) {
+                                Toast.makeText(this, notes, Toast.LENGTH_LONG).show();
+                            }
+                            showBrandedMenu("Update Available: v" + remoteName, opts);
+                        } else if (manual) {
+                            Toast.makeText(this, "You are on the latest version (v" + pi.versionName + ")", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                    return;
+                }
+            } catch (Exception ignored) {
+            }
+            if (manual) {
+                mainHandler.post(() -> Toast.makeText(this, "Update check failed (check Wi-Fi)", Toast.LENGTH_SHORT).show());
+            }
+        });
+    }
+
+    private void downloadAndInstallApk(String apkUrl) {
+        Toast.makeText(this, "Downloading update...", Toast.LENGTH_SHORT).show();
+        executor.execute(() -> {
+            try {
+                File dir = new File(getCacheDir(), "updates");
+                if (!dir.exists()) dir.mkdirs();
+                File out = new File(dir, "update.apk");
+                HttpURLConnection conn = (HttpURLConnection) new URL(apkUrl).openConnection();
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(30000);
+                conn.setInstanceFollowRedirects(true);
+                conn.setRequestProperty("User-Agent", "NA-iptv-Updater");
+                if (conn.getResponseCode() == 200) {
+                    try (InputStream is = conn.getInputStream(); FileOutputStream fos = new FileOutputStream(out)) {
+                        byte[] buf = new byte[8192];
+                        int r;
+                        while ((r = is.read(buf)) != -1) fos.write(buf, 0, r);
+                    }
+                    mainHandler.post(() -> {
+                        try {
+                            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", out);
+                            Intent intent = new Intent(Intent.ACTION_VIEW);
+                            intent.setDataAndType(uri, "application/vnd.android.package-archive");
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            startActivity(intent);
+                        } catch (Exception e) {
+                            Toast.makeText(this, "Unable to launch installer", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                    return;
+                }
+            } catch (Exception ignored) {
+            }
+            mainHandler.post(() -> Toast.makeText(this, "Download failed", Toast.LENGTH_SHORT).show());
+        });
     }
 
     @Override
