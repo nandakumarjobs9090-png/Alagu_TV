@@ -8,9 +8,9 @@
 
 <br/>
 
-[![Version](https://img.shields.io/badge/Version-4.1-E9B949?style=for-the-badge&logo=android&logoColor=08080C)](releases/Alagu-TV-v4.1.apk)
+[![Version](https://img.shields.io/badge/Version-4.2-E9B949?style=for-the-badge&logo=android&logoColor=08080C)](releases/Alagu-TV-v4.2.apk)
 [![Website](https://img.shields.io/badge/Website-Live%20on%20Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=08080C)](https://na-ip-tv-app.web.app)
-[![Platform](https://img.shields.io/badge/Android-8.0%2B%20(TV%20%26%20Mobile)-25233D?style=for-the-badge&logo=androidtv&logoColor=white)](releases/Alagu-TV-v4.1.apk)
+[![Platform](https://img.shields.io/badge/Android-8.0%2B%20(TV%20%26%20Mobile)-25233D?style=for-the-badge&logo=androidtv&logoColor=white)](releases/Alagu-TV-v4.2.apk)
 [![Player](https://img.shields.io/badge/Player-Media3%20ExoPlayer-6366F1?style=for-the-badge)](app/build.gradle)
 [![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
 [![Privacy](https://img.shields.io/badge/Privacy-Zero%20Tracking-0EA5E9?style=for-the-badge)](PRIVACY.md)
@@ -27,8 +27,9 @@ One **universal APK (~1.6 MB)** works on both **Android TV / Google TV / Fire TV
 
 | Platform | Direct Download | Notes |
 |---|---|---|
-| **Android TV / Google TV / Fire TV** | [**Download Alagu-TV-v4.1.apk**](https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v4.1.apk) | Left Navigation Rail, Mini-TV Corner Preview, Remote `CH+/CH-` & `0-9` Zapping |
-| **Android Mobile & Tablet** | [**Download Alagu-TV-v4.1.apk**](https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v4.1.apk) | Frosted Bottom Bar, PiP, Pinch-to-Zoom, Swipe Brightness/Volume, Screen Lock |
+| **Android TV / Google TV / Fire TV** | [**Download Alagu-TV-v4.2.apk**](https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v4.2.apk) | Left Navigation Rail, Mini-TV Corner Preview, Remote `CH+/CH-` & `0-9` Zapping |
+| **Android Mobile & Tablet** | [**Download Alagu-TV-v4.2.apk**](https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v4.2.apk) | Frosted Bottom Bar, PiP, Pinch-to-Zoom, Swipe Brightness/Volume, Screen Lock |
+| **Android Auto (Car Audio)** | **Included in APK** | Audio-only `MediaLibraryService` for Favorites, News & Music with steering-wheel `Next/Prev` zapping |
 | **Web Landing & Browser Player** | [**Open na-ip-tv-app.web.app**](https://na-ip-tv-app.web.app) | Live browser streaming (`hls.js`), EPG preview & direct APK download ([`index.html`](index.html)) |
 
 </div>
@@ -99,6 +100,7 @@ flowchart LR
   - `0–9` number keys to jump straight to any channel number
   - Hold `OK` on any card to **Favorite** or **Hide** a channel
 - **Mobile Friendly:** Auto-rotates to landscape fullscreen with **Picture-in-Picture (`PiP`)**, **Pinch-to-Zoom**, **Swipe Brightness/Volume**, **Touch Screen Lock**, **Background Audio (`Bg: ON`)**, and **Audio/Subtitles** track selector.
+- **Android Auto Car Audio:** Built-in `MediaLibraryService` exposes **Favorites**, **News**, **Music & Radio**, **Recent**, and **All Channels** in audio-only mode with steering-wheel `Next / Prev` channel zapping.
 - **Smart Playlists & Backup:** **Auto-Location** (`ipapi.co` + `TimeZone`), **24-hour background playlist auto-sync**, **Auto-Hide Dead Streams**, **Custom M3U URL**, **Export / Import Backup** (`Alagu-TV-backup.json`), and **In-App Auto-Update** (`version.json`).
 - **Kids Safety:** Dedicated **Kids** profile with **Watch Timer** and **Kids Bedtime Lock** (`9 PM–7 AM` / `10 PM–6 AM`).
 
