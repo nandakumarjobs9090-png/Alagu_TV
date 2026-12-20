@@ -938,8 +938,8 @@ public class MainActivity extends Activity {
                 super(card);
                 this.card = card;
                 this.logoBox = (FrameLayout) card.getChildAt(0);
-                this.fallbackView = (TextView) logoBox.getChildAt(0);
-                this.logoView = (ImageView) logoBox.getChildAt(1);
+                this.logoView = (ImageView) logoBox.getChildAt(0);
+                this.fallbackView = (TextView) logoBox.getChildAt(1);
                 LinearLayout badgePill = (LinearLayout) logoBox.getChildAt(2);
                 this.badgeView = (TextView) badgePill.getChildAt(1);
                 this.favView = (TextView) logoBox.getChildAt(3);
