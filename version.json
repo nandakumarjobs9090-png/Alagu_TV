@@ -1,6 +1,6 @@
 {
-  "versionCode": 18,
-  "versionName": "4.5",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v4.5.apk",
-  "notes": "Fixed Android Auto MediaLibraryService HTTP User-Agent, redirects, and Binder queue size."
+  "versionCode": 19,
+  "versionName": "4.6",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v4.6.apk",
+  "notes": "Fixed fallback initials contrast, removed unverified HD fallback, and removed per-card dot animations."
 }

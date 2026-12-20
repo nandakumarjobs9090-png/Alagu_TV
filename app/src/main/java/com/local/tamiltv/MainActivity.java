@@ -967,14 +967,6 @@ public class MainActivity extends Activity {
             lbg.setCornerRadius(dp(10));
             logoBox.setBackground(lbg);
 
-            TextView fallbackView = new TextView(MainActivity.this);
-            fallbackView.setTextColor(Color.parseColor("#66FFFFFF"));
-            fallbackView.setTextSize(34);
-            fallbackView.setTypeface(Typeface.DEFAULT_BOLD);
-            fallbackView.setGravity(Gravity.CENTER);
-            logoBox.addView(fallbackView, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
             ImageView logoView = new ImageView(MainActivity.this);
             logoView.setScaleType(ImageView.ScaleType.FIT_CENTER);
             logoView.setPadding(dp(10), dp(10), dp(10), dp(10));
@@ -986,6 +978,14 @@ public class MainActivity extends Activity {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             lvLp.setMargins(dp(18), dp(22), dp(18), dp(14));
             logoBox.addView(logoView, lvLp);
+
+            TextView fallbackView = new TextView(MainActivity.this);
+            fallbackView.setTextColor(Color.parseColor("#1E293B"));
+            fallbackView.setTextSize(32);
+            fallbackView.setTypeface(Typeface.DEFAULT_BOLD);
+            fallbackView.setGravity(Gravity.CENTER);
+            logoBox.addView(fallbackView, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
             // Pulsing LIVE dot + number pill
             LinearLayout badgePill = new LinearLayout(MainActivity.this);
@@ -1005,10 +1005,6 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(6), dp(6));
             dlp.setMargins(0, 0, dp(5), 0);
             badgePill.addView(liveDot, dlp);
-            ObjectAnimator pulse = ObjectAnimator.ofFloat(liveDot, "alpha", 1f, 0.25f, 1f);
-            pulse.setDuration(1400);
-            pulse.setRepeatCount(ObjectAnimator.INFINITE);
-            pulse.start();
 
             TextView badgeView = new TextView(MainActivity.this);
             badgeView.setTextColor(TEXT_PRIMARY);
@@ -1074,7 +1070,12 @@ public class MainActivity extends Activity {
             h.nameView.setTextSize(cardTextSp);
             h.nameView.setText(ch.name);
             h.fallbackView.setText(makeInitials(ch.name));
-            h.qualityView.setText(ch.quality.isEmpty() ? "HD" : ch.quality);
+            if (ch.quality.isEmpty()) {
+                h.qualityView.setVisibility(View.GONE);
+            } else {
+                h.qualityView.setVisibility(View.VISIBLE);
+                h.qualityView.setText(ch.quality);
+            }
 
             float hue = Math.abs(ch.name.hashCode() % 360);
             int topHue = Color.HSVToColor(new float[]{hue, 0.55f, 0.32f});
@@ -1173,7 +1174,12 @@ public class MainActivity extends Activity {
                     chVh.nameView.setTextSize(cardTextSp);
                     chVh.nameView.setText(ch.name);
                     chVh.fallbackView.setText(makeInitials(ch.name));
-                    chVh.qualityView.setText(ch.quality.isEmpty() ? "HD" : ch.quality);
+                    if (ch.quality.isEmpty()) {
+                        chVh.qualityView.setVisibility(View.GONE);
+                    } else {
+                        chVh.qualityView.setVisibility(View.VISIBLE);
+                        chVh.qualityView.setText(ch.quality);
+                    }
                     float hue = Math.abs(ch.name.hashCode() % 360);
                     GradientDrawable artBg = new GradientDrawable(
                             GradientDrawable.Orientation.TR_BL,
