@@ -223,6 +223,9 @@ public class MainActivity extends Activity {
     private ImageView bgImage;
     private LinearLayout profileScreen;
     private LinearLayout mainContainer;
+    private LinearLayout settingsScreen;
+    private LinearLayout settingsList;
+    private TextView settingsProfileBadge;
     private FrameLayout modalOverlay;
 
     // Navigation & Content
@@ -236,6 +239,9 @@ public class MainActivity extends Activity {
     private TextView clockView;
     private LinearLayout tabRow;
     private LinearLayout heroCard;
+    private TextView heroTitleView;
+    private TextView heroSubView;
+    private Button heroWatchBtn;
     private LinearLayout shimmerRow;
     private RecyclerView recyclerView;
     private RecyclerView homeRailsView;
@@ -344,6 +350,7 @@ public class MainActivity extends Activity {
         buildMainShell();
         buildPlayerOverlay();
         buildProfilePickerScreen();
+        buildSettingsScreen();
 
         modalOverlay = new FrameLayout(this);
         modalOverlay.setBackgroundColor(Color.parseColor("#CC05050A"));
@@ -353,6 +360,7 @@ public class MainActivity extends Activity {
         rootStack.addView(mainContainer);
         rootStack.addView(playerOverlay);
         rootStack.addView(profileScreen);
+        rootStack.addView(settingsScreen);
         rootStack.addView(modalOverlay);
         setContentView(rootStack);
 
@@ -725,62 +733,85 @@ public class MainActivity extends Activity {
         tabScroll.addView(tabRow);
         contentCol.addView(tabScroll);
 
-        // Editorial Hero Card (shown on Home)
+        // Featured Live Hero Banner (Hotstar / JioTV style, shown on Home)
         heroCard = new LinearLayout(this);
         heroCard.setOrientation(LinearLayout.VERTICAL);
-        heroCard.setPadding(dp(isPhoneDevice ? 18 : 24), dp(isPhoneDevice ? 16 : 20), dp(isPhoneDevice ? 18 : 24), dp(isPhoneDevice ? 16 : 20));
+        heroCard.setPadding(dp(isPhoneDevice ? 18 : 26), dp(isPhoneDevice ? 16 : 22), dp(isPhoneDevice ? 18 : 26), dp(isPhoneDevice ? 16 : 22));
         GradientDrawable heroBg = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.parseColor("#2B2750"), Color.parseColor("#0D0C18")});
+                new int[]{Color.parseColor("#242046"), Color.parseColor("#111120"), Color.parseColor("#0A0A12")});
         heroBg.setCornerRadius(dp(18));
-        heroBg.setStroke(1, Color.parseColor("#33E9B949"));
+        heroBg.setStroke(1, Color.parseColor("#38FFFFFF"));
         heroCard.setBackground(heroBg);
         LinearLayout.LayoutParams hcLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        hcLp.setMargins(0, 0, 0, dp(12));
+        hcLp.setMargins(0, 0, 0, dp(14));
         heroCard.setLayoutParams(hcLp);
 
         TextView heroEyebrow = new TextView(this);
-        heroEyebrow.setText("LIVE TELEVISION");
-        heroEyebrow.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        heroEyebrow.setText("●  FEATURED LIVE");
+        heroEyebrow.setTypeface(Typeface.DEFAULT_BOLD);
         heroEyebrow.setTextColor(Color.parseColor("#E9B949"));
         heroEyebrow.setTextSize(11);
-        heroEyebrow.setLetterSpacing(0.16f);
+        heroEyebrow.setLetterSpacing(0.14f);
         heroCard.addView(heroEyebrow);
 
-        TextView heroHeadline = new TextView(this);
-        SpannableStringBuilder ssb = new SpannableStringBuilder("Every channel, one calm screen.");
-        int emStart = "Every channel, ".length();
-        ssb.setSpan(new TypefaceSpan("serif"), emStart, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        ssb.setSpan(new StyleSpan(Typeface.ITALIC), emStart, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        ssb.setSpan(new ForegroundColorSpan(Color.parseColor("#E9B949")), emStart, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        heroHeadline.setText(ssb);
-        heroHeadline.setTextColor(TEXT_PRIMARY);
-        heroHeadline.setTextSize(isPhoneDevice ? 22 : 26);
-        heroHeadline.setTypeface(Typeface.DEFAULT_BOLD);
-        heroHeadline.setPadding(0, dp(4), 0, dp(12));
-        heroCard.addView(heroHeadline);
+        heroTitleView = new TextView(this);
+        heroTitleView.setText("Alagu TV Live");
+        heroTitleView.setTextColor(TEXT_PRIMARY);
+        heroTitleView.setTextSize(isPhoneDevice ? 22 : 28);
+        heroTitleView.setTypeface(Typeface.DEFAULT_BOLD);
+        heroTitleView.setSingleLine(true);
+        heroTitleView.setEllipsize(TextUtils.TruncateAt.END);
+        heroTitleView.setPadding(0, dp(4), 0, dp(2));
+        heroCard.addView(heroTitleView);
 
-        Button surpriseBtn = new Button(this);
-        surpriseBtn.setText("Surprise me");
-        surpriseBtn.setAllCaps(false);
-        surpriseBtn.setTextSize(13);
-        surpriseBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        surpriseBtn.setTextColor(Color.parseColor("#1A1405"));
-        surpriseBtn.setPadding(dp(18), dp(8), dp(18), dp(8));
+        heroSubView = new TextView(this);
+        heroSubView.setText("Select a channel below or tap Watch Live");
+        heroSubView.setTextColor(TEXT_MUTED);
+        heroSubView.setTextSize(isPhoneDevice ? 13 : 14);
+        heroSubView.setPadding(0, 0, 0, dp(14));
+        heroCard.addView(heroSubView);
+
+        LinearLayout heroBtns = new LinearLayout(this);
+        heroBtns.setOrientation(LinearLayout.HORIZONTAL);
+        heroBtns.setGravity(Gravity.CENTER_VERTICAL);
+
+        heroWatchBtn = new Button(this);
+        heroWatchBtn.setText("▶  Watch Live");
+        heroWatchBtn.setAllCaps(false);
+        heroWatchBtn.setTextSize(13);
+        heroWatchBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        heroWatchBtn.setTextColor(Color.parseColor("#120E04"));
+        heroWatchBtn.setPadding(dp(20), dp(8), dp(20), dp(8));
         GradientDrawable sbBg = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.parseColor("#FBE6A2"), Color.parseColor("#E9B949"), Color.parseColor("#B8862B")});
+                new int[]{Color.parseColor("#FBE6A2"), Color.parseColor("#E9B949"), Color.parseColor("#C79532")});
         sbBg.setCornerRadius(dp(20));
-        surpriseBtn.setBackground(sbBg);
-        surpriseBtn.setOnClickListener(v -> {
+        heroWatchBtn.setBackground(sbBg);
+        heroWatchBtn.setOnClickListener(v -> {
+            Channel feat = getFeaturedChannel();
+            if (feat != null) {
+                int idx = shownChannels.indexOf(feat);
+                if (idx >= 0) playChannelAt(idx);
+                else if (!shownChannels.isEmpty()) playChannelAt(0);
+            }
+        });
+        LinearLayout.LayoutParams hwLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(38));
+        hwLp.setMargins(0, 0, dp(10), 0);
+        heroBtns.addView(heroWatchBtn, hwLp);
+
+        Button shuffleBtn = makePillButton("Shuffle", 13);
+        shuffleBtn.setOnClickListener(v -> {
             if (!shownChannels.isEmpty()) {
                 int r = (int) (Math.random() * shownChannels.size());
                 playChannelAt(r);
             }
         });
-        heroCard.addView(surpriseBtn, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(36)));
+        heroBtns.addView(shuffleBtn, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(38)));
+        heroCard.addView(heroBtns);
         contentCol.addView(heroCard);
 
         // Shimmer Skeleton Row (visible while fetching playlists)
@@ -969,19 +1000,20 @@ public class MainActivity extends Activity {
 
             ImageView logoView = new ImageView(MainActivity.this);
             logoView.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            logoView.setPadding(dp(10), dp(10), dp(10), dp(10));
+            logoView.setPadding(dp(10), dp(8), dp(10), dp(8));
             GradientDrawable logoStageBg = new GradientDrawable();
-            logoStageBg.setColor(Color.parseColor("#F2FFFFFF"));
-            logoStageBg.setCornerRadius(dp(12));
+            logoStageBg.setColor(Color.parseColor("#EBFFFFFF"));
+            logoStageBg.setCornerRadius(dp(10));
             logoView.setBackground(logoStageBg);
+            logoView.setVisibility(View.GONE);
             FrameLayout.LayoutParams lvLp = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            lvLp.setMargins(dp(18), dp(22), dp(18), dp(14));
+                    dp(isPhoneDevice ? 104 : 122), dp(isPhoneDevice ? 54 : 62));
+            lvLp.gravity = Gravity.CENTER;
             logoBox.addView(logoView, lvLp);
 
             TextView fallbackView = new TextView(MainActivity.this);
-            fallbackView.setTextColor(Color.parseColor("#1E293B"));
-            fallbackView.setTextSize(32);
+            fallbackView.setTextColor(Color.parseColor("#F1F5F9"));
+            fallbackView.setTextSize(26);
             fallbackView.setTypeface(Typeface.DEFAULT_BOLD);
             fallbackView.setGravity(Gravity.CENTER);
             logoBox.addView(fallbackView, new FrameLayout.LayoutParams(
@@ -1922,90 +1954,248 @@ public class MainActivity extends Activity {
         showBrandedMenu("Region & Language", items);
     }
 
+    private void buildSettingsScreen() {
+        settingsScreen = new LinearLayout(this);
+        settingsScreen.setOrientation(LinearLayout.VERTICAL);
+        settingsScreen.setBackgroundColor(Color.parseColor("#E608080E"));
+        settingsScreen.setVisibility(View.GONE);
+        settingsScreen.setClickable(true);
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(dp(isPhoneDevice ? 16 : 36), dp(isPhoneDevice ? 38 : 22), dp(isPhoneDevice ? 16 : 36), dp(14));
+
+        Button backBtn = makePillButton("←  Back", 13);
+        backBtn.setOnClickListener(v -> closeSettingsScreen());
+        LinearLayout.LayoutParams bbLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(36));
+        bbLp.setMargins(0, 0, dp(14), 0);
+        header.addView(backBtn, bbLp);
+
+        TextView title = new TextView(this);
+        title.setText("Settings");
+        title.setTextColor(TEXT_PRIMARY);
+        title.setTextSize(isPhoneDevice ? 22 : 26);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        settingsProfileBadge = new TextView(this);
+        settingsProfileBadge.setTextColor(Color.parseColor("#08080C"));
+        settingsProfileBadge.setTextSize(12);
+        settingsProfileBadge.setTypeface(Typeface.DEFAULT_BOLD);
+        settingsProfileBadge.setPadding(dp(12), dp(5), dp(12), dp(5));
+        header.addView(settingsProfileBadge);
+        settingsScreen.addView(header);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout centerWrap = new LinearLayout(this);
+        centerWrap.setOrientation(LinearLayout.VERTICAL);
+        centerWrap.setGravity(Gravity.CENTER_HORIZONTAL);
+        centerWrap.setPadding(dp(isPhoneDevice ? 16 : 36), dp(4), dp(isPhoneDevice ? 16 : 36), dp(36));
+
+        settingsList = new LinearLayout(this);
+        settingsList.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams slLp = new LinearLayout.LayoutParams(
+                isPhoneDevice ? ViewGroup.LayoutParams.MATCH_PARENT : dp(720),
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        centerWrap.addView(settingsList, slLp);
+        scroll.addView(centerWrap);
+        settingsScreen.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+    }
+
+    private void closeSettingsScreen() {
+        settingsScreen.setVisibility(View.GONE);
+        mainContainer.setVisibility(View.VISIBLE);
+    }
+
+    private void addSettingHeader(String label) {
+        TextView h = new TextView(this);
+        h.setText(label.toUpperCase(Locale.ROOT));
+        h.setTextColor(Color.parseColor(activeProfile.accentHex));
+        h.setTextSize(11);
+        h.setTypeface(Typeface.DEFAULT_BOLD);
+        h.setLetterSpacing(0.14f);
+        h.setPadding(dp(4), dp(16), dp(4), dp(8));
+        settingsList.addView(h);
+    }
+
+    private void addSettingRow(String title, String subtitle, String value, Runnable onTap) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(16), dp(14), dp(16), dp(14));
+        row.setFocusable(true);
+        row.setClickable(true);
+
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.parseColor("#141625"));
+        bg.setCornerRadius(dp(12));
+        bg.setStroke(1, Color.parseColor("#1FFFFFFF"));
+        row.setBackground(bg);
+
+        LinearLayout textCol = new LinearLayout(this);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText(title);
+        tvTitle.setTextColor(TEXT_PRIMARY);
+        tvTitle.setTextSize(15);
+        tvTitle.setTypeface(fontMedium);
+        textCol.addView(tvTitle);
+        if (subtitle != null && !subtitle.isEmpty()) {
+            TextView tvSub = new TextView(this);
+            tvSub.setText(subtitle);
+            tvSub.setTextColor(TEXT_MUTED);
+            tvSub.setTextSize(12);
+            tvSub.setPadding(0, dp(2), 0, 0);
+            textCol.addView(tvSub);
+        }
+        row.addView(textCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        if (value != null && !value.isEmpty()) {
+            TextView pill = new TextView(this);
+            pill.setText(value);
+            pill.setTextColor(TEXT_PRIMARY);
+            pill.setTextSize(12);
+            pill.setTypeface(Typeface.DEFAULT_BOLD);
+            pill.setPadding(dp(12), dp(5), dp(12), dp(5));
+            GradientDrawable pb = new GradientDrawable();
+            pb.setColor(Color.parseColor("#242842"));
+            pb.setCornerRadius(dp(14));
+            pb.setStroke(1, Color.parseColor("#33FFFFFF"));
+            pill.setBackground(pb);
+            row.addView(pill);
+        }
+
+        row.setOnFocusChangeListener((v, hasFocus) -> {
+            GradientDrawable d = new GradientDrawable();
+            d.setColor(Color.parseColor(hasFocus ? "#1E223A" : "#141625"));
+            d.setCornerRadius(dp(12));
+            d.setStroke(dp(hasFocus ? 2 : 1), Color.parseColor(hasFocus ? activeProfile.accentHex : "#1FFFFFFF"));
+            v.setBackground(d);
+        });
+        row.setOnClickListener(v -> onTap.run());
+
+        LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rLp.setMargins(0, 0, 0, dp(8));
+        settingsList.addView(row, rLp);
+    }
+
     private void showSettingsOverlay() {
+        settingsList.removeAllViews();
+        GradientDrawable pb = new GradientDrawable();
+        pb.setColor(Color.parseColor(activeProfile.accentHex));
+        pb.setCornerRadius(dp(14));
+        settingsProfileBadge.setBackground(pb);
+        settingsProfileBadge.setText(activeProfile.label);
+
         String sizeLabel = cardTextSp >= 21 ? "Extra Large" : (cardTextSp >= 18 ? "Large" : "Normal");
         String startup = prefs.getString(KEY_STARTUP_PROFILE, "ask");
         String sleepLabel = sleepMinutes == 0 ? "Off" : (sleepMinutes + " mins");
+        boolean skipIntro = prefs.getBoolean(KEY_SKIP_INTRO, false);
 
-        List<ModalItem> items = new ArrayList<>();
-        items.add(new ModalItem("Text Size: " + sizeLabel, () -> {
+        addSettingHeader("Display & Layout");
+        addSettingRow("Channel Text Size", "Adjust card title size for TV or mobile", sizeLabel, () -> {
             cardTextSp = (cardTextSp <= 16) ? 18 : (cardTextSp <= 20 ? 21 : 16);
             prefs.edit().putInt("text_" + activeProfile.id, cardTextSp).apply();
             channelAdapter.notifyDataSetChanged();
-        }));
+            homeRailsAdapter.notifyDataSetChanged();
+            showSettingsOverlay();
+        });
         if (!isPhoneDevice) {
-            items.add(new ModalItem("Grid Columns: " + gridCols + " Columns", () -> {
+            addSettingRow("TV Grid Columns", "Number of channels per row in category view", gridCols + " Columns", () -> {
                 gridCols = (gridCols == 3) ? 4 : 3;
                 prefs.edit().putInt("cols_" + activeProfile.id, gridCols).apply();
                 recyclerView.setLayoutManager(new GridLayoutManager(this, gridCols));
-            }));
+                showSettingsOverlay();
+            });
         }
-        items.add(new ModalItem("Sleep / Watch Limit: " + sleepLabel, () -> {
-            sleepMinutes = (sleepMinutes == 0) ? 30 : (sleepMinutes == 30 ? 60 : (sleepMinutes == 60 ? 90 : 0));
-            prefs.edit().putInt("sleep_" + activeProfile.id, sleepMinutes).apply();
-            Toast.makeText(this, "Timer: " + (sleepMinutes == 0 ? "Off" : sleepMinutes + " mins"), Toast.LENGTH_SHORT).show();
-        }));
-        items.add(new ModalItem("Startup Screen: " + startup.toUpperCase(Locale.ROOT), () -> {
-            String next = "ask".equals(startup) ? "grandparents" : ("grandparents".equals(startup) ? "kids" : ("kids".equals(startup) ? "adults" : "ask"));
-            prefs.edit().putString(KEY_STARTUP_PROFILE, next).apply();
-            Toast.makeText(this, "Startup: " + next.toUpperCase(Locale.ROOT), Toast.LENGTH_SHORT).show();
-        }));
-        items.add(new ModalItem("Lock Mode (PIN 0000): " + (lockMode ? "ON" : "OFF"), () -> {
-            lockMode = !lockMode;
-            prefs.edit().putBoolean("lock_" + activeProfile.id, lockMode).apply();
-        }));
-        items.add(new ModalItem("Hide Geo-blocked: " + (hideGeo ? "ON" : "OFF"), () -> {
+        addSettingRow("Opening Animation", "Show splash intro when launching app", skipIntro ? "OFF" : "ON", () -> {
+            prefs.edit().putBoolean(KEY_SKIP_INTRO, !skipIntro).apply();
+            showSettingsOverlay();
+        });
+
+        addSettingHeader("Playlists & Streams");
+        addSettingRow("Hide Geo-blocked", "Filter out region-locked or partial streams", hideGeo ? "ON" : "OFF", () -> {
             hideGeo = !hideGeo;
             prefs.edit().putBoolean(KEY_HIDE_GEO, hideGeo).apply();
             loadProfileChannels();
-        }));
-        items.add(new ModalItem("Auto-Hide Dead Streams: " + (autoHideDead ? "ON" : "OFF"), () -> {
+            showSettingsOverlay();
+        });
+        addSettingRow("Auto-Hide Dead Streams", "Skip streams that repeatedly fail to load", autoHideDead ? "ON" : "OFF", () -> {
             autoHideDead = !autoHideDead;
             prefs.edit().putBoolean(KEY_AUTO_HIDE_DEAD, autoHideDead).apply();
-        }));
-        items.add(new ModalItem("Reset Dead Streams (" + deadUrls.size() + ")", () -> {
+            showSettingsOverlay();
+        });
+        addSettingRow("Reset Dead Streams", "Restore streams marked offline", String.valueOf(deadUrls.size()), () -> {
             deadUrls.clear();
             prefs.edit().putStringSet(KEY_DEAD_URLS, new HashSet<>()).apply();
             loadProfileChannels();
             Toast.makeText(this, "Dead streams restored", Toast.LENGTH_SHORT).show();
-        }));
-        items.add(new ModalItem("Add Custom M3U URL", this::showCustomM3uOverlay));
-        if (activeProfile == Profile.KIDS) {
-            String bt = kidsBedtimeMode == 1 ? "9 PM - 7 AM" : (kidsBedtimeMode == 2 ? "10 PM - 6 AM" : "OFF");
-            items.add(new ModalItem("Kids Bedtime Lock: " + bt, () -> {
-                kidsBedtimeMode = (kidsBedtimeMode + 1) % 3;
-                prefs.edit().putInt(KEY_KIDS_BEDTIME, kidsBedtimeMode).apply();
-                Toast.makeText(this, "Kids Bedtime updated", Toast.LENGTH_SHORT).show();
-            }));
-        }
-        items.add(new ModalItem("Export Backup (Favorites & Settings)", this::exportBackup));
-        items.add(new ModalItem("Import Backup", this::importBackup));
-        items.add(new ModalItem("Unhide Channels (" + hiddenUrls.size() + ")", () -> {
+            showSettingsOverlay();
+        });
+        addSettingRow("Add Custom M3U URL", customM3uUrl.isEmpty() ? "Load your own .m3u or .m3u8 playlist" : customM3uUrl, "Edit", this::showCustomM3uOverlay);
+        addSettingRow("Unhide Channels", "Restore manually hidden channels", String.valueOf(hiddenUrls.size()), () -> {
             hiddenUrls.clear();
             prefs.edit().putStringSet("hidden_" + activeProfile.id, new HashSet<>()).apply();
             loadProfileChannels();
-        }));
-        boolean skipIntro = prefs.getBoolean(KEY_SKIP_INTRO, false);
-        items.add(new ModalItem("Opening Animation: " + (skipIntro ? "OFF" : "ON"), () -> {
-            prefs.edit().putBoolean(KEY_SKIP_INTRO, !skipIntro).apply();
-            Toast.makeText(this, "Opening Animation " + (!skipIntro ? "OFF" : "ON"), Toast.LENGTH_SHORT).show();
-        }));
-        items.add(new ModalItem("Check for Updates", () -> checkForUpdates(true)));
-        items.add(new ModalItem("About, Sources & Disclaimer", this::showDisclaimerOverlay));
-        items.add(new ModalItem("Clear Cached Logos", () -> {
+            showSettingsOverlay();
+        });
+        addSettingRow("Clear Cached Logos", "Free disk and memory logo cache", "Clear", () -> {
             memCache.evictAll();
             File[] files = getCacheDir().listFiles();
             if (files != null) for (File f : files) f.delete();
             channelAdapter.notifyDataSetChanged();
+            homeRailsAdapter.notifyDataSetChanged();
             Toast.makeText(this, "Cache cleared", Toast.LENGTH_SHORT).show();
-        }));
-        showBrandedMenu("Settings — " + activeProfile.label, items);
+        });
+
+        addSettingHeader("Family & Safety");
+        addSettingRow("Startup Screen", "Choose default profile on app launch", startup.toUpperCase(Locale.ROOT), () -> {
+            String next = "ask".equals(startup) ? "grandparents" : ("grandparents".equals(startup) ? "kids" : ("kids".equals(startup) ? "adults" : "ask"));
+            prefs.edit().putString(KEY_STARTUP_PROFILE, next).apply();
+            showSettingsOverlay();
+        });
+        addSettingRow("Lock Mode (PIN 0000)", "Require PIN for settings and refresh", lockMode ? "ON" : "OFF", () -> {
+            lockMode = !lockMode;
+            prefs.edit().putBoolean("lock_" + activeProfile.id, lockMode).apply();
+            showSettingsOverlay();
+        });
+        addSettingRow("Sleep / Watch Limit", "Auto-pause playback after timer", sleepLabel, () -> {
+            sleepMinutes = (sleepMinutes == 0) ? 30 : (sleepMinutes == 30 ? 60 : (sleepMinutes == 60 ? 90 : 0));
+            prefs.edit().putInt("sleep_" + activeProfile.id, sleepMinutes).apply();
+            showSettingsOverlay();
+        });
+        if (activeProfile == Profile.KIDS) {
+            String bt = kidsBedtimeMode == 1 ? "9 PM - 7 AM" : (kidsBedtimeMode == 2 ? "10 PM - 6 AM" : "OFF");
+            addSettingRow("Kids Bedtime Lock", "Block Kids profile during bedtime hours", bt, () -> {
+                kidsBedtimeMode = (kidsBedtimeMode + 1) % 3;
+                prefs.edit().putInt(KEY_KIDS_BEDTIME, kidsBedtimeMode).apply();
+                showSettingsOverlay();
+            });
+        }
+
+        addSettingHeader("Backup & App");
+        addSettingRow("Export Backup", "Save favorites and settings to Downloads", "JSON", this::exportBackup);
+        addSettingRow("Import Backup", "Restore favorites and settings from backup", "JSON", this::importBackup);
+        addSettingRow("Check for Updates", "Current version: v5.0", "Check", () -> checkForUpdates(true));
+        addSettingRow("About, Sources & Disclaimer", "M3U player notice and iptv-org attribution", "View", this::showDisclaimerOverlay);
+
+        mainContainer.setVisibility(View.GONE);
+        settingsScreen.setVisibility(View.VISIBLE);
     }
 
     @Override
     public void onBackPressed() {
         if (modalOverlay.getVisibility() == View.VISIBLE) {
             modalOverlay.setVisibility(View.GONE);
+            return;
+        }
+        if (settingsScreen.getVisibility() == View.VISIBLE) {
+            closeSettingsScreen();
             return;
         }
         if (isPlayingScreen) {
@@ -2075,6 +2265,30 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void addChannelsFiltered(List<Channel> parsed, boolean kidsOnly, boolean clearFirst, Set<String> seen) {
+        if (clearFirst) allChannels.clear();
+        Set<String> allowedCats = new HashSet<>(Arrays.asList(activeCategories));
+        for (Channel ch : parsed) {
+            if (hiddenUrls.contains(ch.url)) continue;
+            if (autoHideDead && deadUrls.contains(ch.url)) continue;
+            if (!seen.add(ch.url)) continue;
+            if (kidsOnly) {
+                if ("Kids".equals(ch.category) || "Family & Science".equals(ch.category) || "Music".equals(ch.category)) {
+                    allChannels.add(ch);
+                }
+            } else {
+                String cat = (!"Home".equals(ch.category) && !"Favorites".equals(ch.category)
+                        && !"Recent".equals(ch.category) && allowedCats.contains(ch.category))
+                        ? ch.category : "Other";
+                if (cat.equals(ch.category)) {
+                    allChannels.add(ch);
+                } else {
+                    allChannels.add(new Channel(ch.name, ch.logo, cat, ch.quality, ch.url, ch.geoOrPartial));
+                }
+            }
+        }
+    }
+
     private void loadProfileChannels() {
         if (activeProfile == Profile.KIDS) {
             SourceOption[] kidsSources = {SOURCES[0], SOURCES[1], SOURCES[6]};
@@ -2090,13 +2304,7 @@ public class MainActivity extends Activity {
             allChannels.clear();
             Set<String> seen = new HashSet<>();
             for (SourceOption s : kidsSources) {
-                for (Channel ch : parseM3u(s)) {
-                    if (!hiddenUrls.contains(ch.url) && seen.add(ch.url)) {
-                        if ("Kids".equals(ch.category) || "Family & Science".equals(ch.category) || "Music".equals(ch.category)) {
-                            allChannels.add(ch);
-                        }
-                    }
-                }
+                addChannelsFiltered(parseM3u(s), true, false, seen);
             }
             refreshTabsAndSelection();
             return;
@@ -2106,24 +2314,14 @@ public class MainActivity extends Activity {
                 : SOURCES[sourceIdx];
         File localFile = new File(getFilesDir(), src.key + ".m3u");
         if (localFile.exists() || "lang_tam".equals(src.key)) {
-            allChannels.clear();
-            for (Channel ch : parseM3u(src)) {
-                if (!hiddenUrls.contains(ch.url) && (!autoHideDead || !deadUrls.contains(ch.url))) {
-                    allChannels.add(ch);
-                }
-            }
+            addChannelsFiltered(parseM3u(src), false, true, new HashSet<>());
             refreshTabsAndSelection();
             // 24-hour background auto-sync if cached playlist is older than 24h
             if (localFile.exists() && System.currentTimeMillis() - localFile.lastModified() > 24L * 60 * 60 * 1000L) {
                 executor.execute(() -> {
                     if (downloadToFile(src)) {
                         mainHandler.post(() -> {
-                            allChannels.clear();
-                            for (Channel ch : parseM3u(src)) {
-                                if (!hiddenUrls.contains(ch.url) && (!autoHideDead || !deadUrls.contains(ch.url))) {
-                                    allChannels.add(ch);
-                                }
-                            }
+                            addChannelsFiltered(parseM3u(src), false, true, new HashSet<>());
                             refreshTabsAndSelection();
                         });
                     }
@@ -2143,13 +2341,7 @@ public class MainActivity extends Activity {
                 allChannels.clear();
                 Set<String> seen = new HashSet<>();
                 for (SourceOption s : allKidsSources) {
-                    for (Channel ch : parseM3u(s)) {
-                        if (!hiddenUrls.contains(ch.url) && seen.add(ch.url)) {
-                            if ("Kids".equals(ch.category) || "Family & Science".equals(ch.category) || "Music".equals(ch.category)) {
-                                allChannels.add(ch);
-                            }
-                        }
-                    }
+                    addChannelsFiltered(parseM3u(s), true, false, seen);
                 }
                 refreshTabsAndSelection();
             });
@@ -2193,8 +2385,7 @@ public class MainActivity extends Activity {
             mainHandler.post(() -> {
                 shimmerRow.setVisibility(View.GONE);
                 if (ok) {
-                    allChannels.clear();
-                    for (Channel ch : parseM3u(src)) if (!hiddenUrls.contains(ch.url)) allChannels.add(ch);
+                    addChannelsFiltered(parseM3u(src), activeProfile == Profile.KIDS, true, new HashSet<>());
                     refreshTabsAndSelection();
                     Toast.makeText(this, src.shortLabel + ": " + allChannels.size() + " channels", Toast.LENGTH_SHORT).show();
                 } else {
@@ -2204,8 +2395,28 @@ public class MainActivity extends Activity {
         });
     }
 
+    private Channel getFeaturedChannel() {
+        for (Channel ch : allChannels) {
+            if (favorites.contains(ch.url)) return ch;
+        }
+        return allChannels.isEmpty() ? null : allChannels.get(0);
+    }
+
+    private void updateHeroBanner() {
+        Channel feat = getFeaturedChannel();
+        if (feat != null) {
+            heroTitleView.setText(feat.name);
+            String qPart = feat.quality.isEmpty() ? "Live Stream" : feat.quality + " Live";
+            heroSubView.setText(feat.category + "  •  " + qPart);
+        } else {
+            heroTitleView.setText("Alagu TV Live");
+            heroSubView.setText("Select a playlist or tap Refresh");
+        }
+    }
+
     private void refreshTabsAndSelection() {
         updateTabLabels();
+        updateHeroBanner();
         String startCat = prefs.getString("cat_" + activeProfile.id, "Home");
         if ("Favorites".equals(startCat) && favorites.isEmpty()) startCat = "Home";
         boolean valid = false;
@@ -2382,11 +2593,13 @@ public class MainActivity extends Activity {
     private void loadLogo(String url, ImageView iv, TextView fallbackView) {
         iv.setTag(url);
         iv.setImageBitmap(null);
+        iv.setVisibility(View.GONE);
         fallbackView.setVisibility(View.VISIBLE);
         if (url == null || url.isEmpty()) return;
         Bitmap cached = memCache.get(url);
         if (cached != null) {
             iv.setImageBitmap(cached);
+            iv.setVisibility(View.VISIBLE);
             fallbackView.setVisibility(View.GONE);
             return;
         }
@@ -2397,6 +2610,7 @@ public class MainActivity extends Activity {
                 mainHandler.post(() -> {
                     if (url.equals(iv.getTag())) {
                         iv.setImageBitmap(bmp);
+                        iv.setVisibility(View.VISIBLE);
                         fallbackView.setVisibility(View.GONE);
                     }
                 });
@@ -2479,7 +2693,7 @@ public class MainActivity extends Activity {
                     int idx = line.lastIndexOf(',');
                     String raw = (idx >= 0 && idx + 1 < line.length()) ? line.substring(idx + 1).trim() : "Channel";
                     Matcher rm = resPat.matcher(raw);
-                    pendingQual = rm.find() ? rm.group(1) : "LIVE";
+                    pendingQual = rm.find() ? rm.group(1) : "";
                     pendingGeo = raw.contains("[Geo-blocked]") || raw.contains("[Not 24/7]");
                     pendingName = raw.replaceAll("\\s*\\([^)]*\\)", "").replaceAll("\\s*\\[[^]]*\\]", "").trim();
                 } else if (!line.isEmpty() && !line.startsWith("#") && pendingName != null) {

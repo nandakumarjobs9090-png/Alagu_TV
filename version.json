@@ -1,6 +1,6 @@
 {
-  "versionCode": 20,
-  "versionName": "4.7",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v4.7.apk",
-  "notes": "Hotfix: Fixed ViewHolder child index crash on channel grid startup."
+  "versionCode": 21,
+  "versionName": "5.0",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v5.0.apk",
+  "notes": "Major UI/UX upgrade: Featured Live hero, dark 16:9 cards, full-screen Settings, and exact channel counts."
 }
