@@ -96,21 +96,21 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
-    // Alagu TV (AL TV) Dark OLED Cinema Palette
-    private static final int BG_TOP = Color.parseColor("#08080C");
-    private static final int SURFACE_CARD = Color.parseColor("#E016162A");
-    private static final int SURFACE_CARD_FOCUS = Color.parseColor("#F525233D");
-    private static final int SURFACE_RAIL = Color.parseColor("#EB0D0D18");
-    private static final int SURFACE_MUTED = Color.parseColor("#CC1F1E33");
+    // Alagu TV (AL TV) Netflix Cinema Palette
+    private static final int BG_TOP = Color.parseColor("#141414");
+    private static final int SURFACE_CARD = Color.parseColor("#181818");
+    private static final int SURFACE_CARD_FOCUS = Color.parseColor("#262626");
+    private static final int SURFACE_RAIL = Color.parseColor("#000000");
+    private static final int SURFACE_MUTED = Color.parseColor("#222222");
     private static final int BORDER_SUBTLE = Color.parseColor("#33FFFFFF");
-    private static final int TEXT_PRIMARY = Color.parseColor("#F8FAFC");
-    private static final int TEXT_MUTED = Color.parseColor("#94A3B8");
-    private static final int LOGO_STAGE = Color.parseColor("#F1F5F9");
+    private static final int TEXT_PRIMARY = Color.parseColor("#FFFFFF");
+    private static final int TEXT_MUTED = Color.parseColor("#B3B3B3");
+    private static final int LOGO_STAGE = Color.parseColor("#181818");
 
     private enum Profile {
-        GRANDPARENTS("grandparents", "Grandparents", "G", "#E9B949", "#B8862B", 18, 3, true),
-        KIDS("kids", "Kids", "K", "#22C55E", "#15803D", 17, 3, true),
-        ADULTS("adults", "Adults", "A", "#6366F1", "#4338CA", 16, 4, false);
+        GRANDPARENTS("grandparents", "Grandparents", "G", "#E50914", "#99060D", 18, 3, true),
+        KIDS("kids", "Kids", "K", "#46D369", "#15803D", 17, 3, true),
+        ADULTS("adults", "Adults", "A", "#E50914", "#99060D", 16, 4, false);
 
         final String id;
         final String label;
@@ -739,9 +739,9 @@ public class MainActivity extends Activity {
         heroCard.setPadding(dp(isPhoneDevice ? 18 : 26), dp(isPhoneDevice ? 16 : 22), dp(isPhoneDevice ? 18 : 26), dp(isPhoneDevice ? 16 : 22));
         GradientDrawable heroBg = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.parseColor("#242046"), Color.parseColor("#111120"), Color.parseColor("#0A0A12")});
-        heroBg.setCornerRadius(dp(18));
-        heroBg.setStroke(1, Color.parseColor("#38FFFFFF"));
+                new int[]{Color.parseColor("#2A080A"), Color.parseColor("#181818"), Color.parseColor("#141414")});
+        heroBg.setCornerRadius(dp(4));
+        heroBg.setStroke(1, Color.parseColor("#26FFFFFF"));
         heroCard.setBackground(heroBg);
         LinearLayout.LayoutParams hcLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -749,9 +749,9 @@ public class MainActivity extends Activity {
         heroCard.setLayoutParams(hcLp);
 
         TextView heroEyebrow = new TextView(this);
-        heroEyebrow.setText("●  FEATURED LIVE");
+        heroEyebrow.setText("●  LIVE NOW");
         heroEyebrow.setTypeface(Typeface.DEFAULT_BOLD);
-        heroEyebrow.setTextColor(Color.parseColor("#E9B949"));
+        heroEyebrow.setTextColor(Color.parseColor("#E50914"));
         heroEyebrow.setTextSize(11);
         heroEyebrow.setLetterSpacing(0.14f);
         heroCard.addView(heroEyebrow);
@@ -782,12 +782,11 @@ public class MainActivity extends Activity {
         heroWatchBtn.setAllCaps(false);
         heroWatchBtn.setTextSize(13);
         heroWatchBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        heroWatchBtn.setTextColor(Color.parseColor("#120E04"));
+        heroWatchBtn.setTextColor(Color.parseColor("#000000"));
         heroWatchBtn.setPadding(dp(20), dp(8), dp(20), dp(8));
-        GradientDrawable sbBg = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.parseColor("#FBE6A2"), Color.parseColor("#E9B949"), Color.parseColor("#C79532")});
-        sbBg.setCornerRadius(dp(20));
+        GradientDrawable sbBg = new GradientDrawable();
+        sbBg.setColor(Color.parseColor("#FFFFFF"));
+        sbBg.setCornerRadius(dp(4));
         heroWatchBtn.setBackground(sbBg);
         heroWatchBtn.setOnClickListener(v -> {
             Channel feat = getFeaturedChannel();
@@ -1114,7 +1113,7 @@ public class MainActivity extends Activity {
             int botHue = Color.parseColor("#0B0B14");
             GradientDrawable artBg = new GradientDrawable(
                     GradientDrawable.Orientation.TR_BL, new int[]{topHue, botHue});
-            artBg.setCornerRadius(dp(14));
+            artBg.setCornerRadius(dp(4));
             artBg.setStroke(1, Color.parseColor("#1AFFFFFF"));
             h.logoBox.setBackground(artBg);
 
@@ -1216,7 +1215,7 @@ public class MainActivity extends Activity {
                     GradientDrawable artBg = new GradientDrawable(
                             GradientDrawable.Orientation.TR_BL,
                             new int[]{Color.HSVToColor(new float[]{hue, 0.55f, 0.32f}), Color.parseColor("#0B0B14")});
-                    artBg.setCornerRadius(dp(14));
+                    artBg.setCornerRadius(dp(4));
                     artBg.setStroke(1, Color.parseColor("#1AFFFFFF"));
                     chVh.logoBox.setBackground(artBg);
                     boolean isFav = favorites.contains(ch.url);
@@ -1322,11 +1321,11 @@ public class MainActivity extends Activity {
         searchQuery = "";
 
         if (p == Profile.GRANDPARENTS) {
-            activeCategories = new String[]{"Home", "Favorites", "Entertainment", "News", "Religious", "Music", "Recent"};
+            activeCategories = new String[]{"Home", "Favorites", "Entertainment", "News", "Religious", "Music", "Movies", "Family & Science", "Other", "Recent"};
         } else if (p == Profile.KIDS) {
             activeCategories = new String[]{"Home", "Favorites", "Kids", "Family & Science", "Music", "Recent"};
         } else {
-            activeCategories = new String[]{"Home", "Favorites", "Entertainment", "Movies", "Sports", "News", "Music", "Other", "Recent"};
+            activeCategories = new String[]{"Home", "Favorites", "Entertainment", "Movies", "Sports", "News", "Music", "Kids", "Family & Science", "Religious", "Other", "Recent"};
         }
         rebuildCategoryTabs();
 
