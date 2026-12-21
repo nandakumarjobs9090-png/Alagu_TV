@@ -309,11 +309,11 @@ export function App() {
                   GitHub
                 </a>
                 <a
-                  href="https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v6.0.apk"
+                  href="https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v7.0.apk"
                   download
                   className="font-semibold text-[#E50914] hover:underline"
                 >
-                  Download Android APK (v6.0)
+                  Download Android APK (v7.0)
                 </a>
               </div>
             </div>

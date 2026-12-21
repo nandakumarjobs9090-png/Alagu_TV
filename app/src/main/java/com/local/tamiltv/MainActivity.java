@@ -409,9 +409,11 @@ public class MainActivity extends Activity {
         center.addView(icon, iLp);
 
         TextView word = new TextView(this);
-        word.setText("Alagu TV");
-        word.setTextColor(Color.parseColor("#E9B949"));
-        word.setTextSize(34);
+        SpannableStringBuilder brandIntro = new SpannableStringBuilder("ALAGU CLOUD TV");
+        brandIntro.setSpan(new ForegroundColorSpan(Color.WHITE), 0, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        brandIntro.setSpan(new ForegroundColorSpan(Color.parseColor("#E50914")), 6, brandIntro.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        word.setText(brandIntro);
+        word.setTextSize(isPhoneDevice ? 28 : 38);
         word.setTypeface(Typeface.DEFAULT_BOLD);
         word.setSingleLine(true);
         word.setGravity(Gravity.CENTER);
@@ -613,9 +615,11 @@ public class MainActivity extends Activity {
         rLogo.setImageResource(R.drawable.app_icon);
         railBrand.addView(rLogo, new LinearLayout.LayoutParams(dp(34), dp(34)));
         TextView rTitle = new TextView(this);
-        rTitle.setText("  AL TV");
-        rTitle.setTextColor(Color.parseColor("#E9B949"));
-        rTitle.setTextSize(18);
+        SpannableStringBuilder railBrandTxt = new SpannableStringBuilder("  ALAGU TV");
+        railBrandTxt.setSpan(new ForegroundColorSpan(Color.WHITE), 0, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        railBrandTxt.setSpan(new ForegroundColorSpan(Color.parseColor("#E50914")), 8, railBrandTxt.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        rTitle.setText(railBrandTxt);
+        rTitle.setTextSize(16);
         rTitle.setTypeface(Typeface.DEFAULT_BOLD);
         railBrand.addView(rTitle);
         tvRail.addView(railBrand);
@@ -680,48 +684,17 @@ public class MainActivity extends Activity {
         phoneSearchBtn.setOnClickListener(v -> showSearchOverlay());
         phoneTopBar.addView(phoneSearchBtn);
 
-        // 3. Content Column
+        // 3. Content Column (Edge-to-edge Netflix layout)
         LinearLayout contentCol = new LinearLayout(this);
         contentCol.setOrientation(LinearLayout.VERTICAL);
-        contentCol.setPadding(dp(isPhoneDevice ? 12 : 24), dp(isPhoneDevice ? 4 : 20), dp(isPhoneDevice ? 12 : 24), dp(8));
+        contentCol.setPadding(dp(isPhoneDevice ? 8 : 16), dp(isPhoneDevice ? 2 : 12), dp(isPhoneDevice ? 8 : 16), dp(4));
 
-        // TV Hero Focus Strip (only on TV)
+        // Hidden focusStrip kept for state compatibility
         focusStrip = new LinearLayout(this);
-        focusStrip.setOrientation(LinearLayout.HORIZONTAL);
-        focusStrip.setGravity(Gravity.CENTER_VERTICAL);
-        focusStrip.setPadding(dp(16), dp(10), dp(16), dp(10));
-        GradientDrawable stripBg = new GradientDrawable();
-        stripBg.setColor(SURFACE_CARD);
-        stripBg.setCornerRadius(dp(12));
-        stripBg.setStroke(1, BORDER_SUBTLE);
-        focusStrip.setBackground(stripBg);
-        LinearLayout.LayoutParams fsLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        fsLp.setMargins(0, 0, 0, dp(12));
-        focusStrip.setLayoutParams(fsLp);
-
         focusNumView = new TextView(this);
-        focusNumView.setTextColor(Color.parseColor("#08080C"));
-        focusNumView.setTextSize(14);
-        focusNumView.setTypeface(Typeface.DEFAULT_BOLD);
-        focusNumView.setPadding(dp(10), dp(3), dp(10), dp(3));
-        focusStrip.addView(focusNumView);
-
         focusNameView = new TextView(this);
-        focusNameView.setTextColor(TEXT_PRIMARY);
-        focusNameView.setTextSize(19);
-        focusNameView.setTypeface(Typeface.DEFAULT_BOLD);
-        focusNameView.setSingleLine(true);
-        focusNameView.setEllipsize(TextUtils.TruncateAt.END);
-        focusNameView.setPadding(dp(12), 0, dp(12), 0);
-        focusStrip.addView(focusNameView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
         focusMetaView = new TextView(this);
-        focusMetaView.setTextColor(TEXT_MUTED);
-        focusMetaView.setTextSize(13);
-        focusMetaView.setTypeface(fontMedium);
-        focusStrip.addView(focusMetaView);
-        if (!isPhoneDevice) contentCol.addView(focusStrip);
+        focusStrip.setVisibility(View.GONE);
 
         // Category Pills
         HorizontalScrollView tabScroll = new HorizontalScrollView(this);
@@ -972,7 +945,7 @@ public class MainActivity extends Activity {
                 this.badgeView = (TextView) badgePill.getChildAt(1);
                 this.favView = (TextView) logoBox.getChildAt(3);
                 this.qualityView = (TextView) logoBox.getChildAt(4);
-                this.nameView = (TextView) card.getChildAt(1);
+                this.nameView = (TextView) logoBox.getChildAt(5);
             }
         }
 
@@ -980,79 +953,79 @@ public class MainActivity extends Activity {
         public VH onCreateViewHolder(ViewGroup parent, int viewType) {
             LinearLayout card = new LinearLayout(MainActivity.this);
             card.setOrientation(LinearLayout.VERTICAL);
-            card.setGravity(Gravity.CENTER_HORIZONTAL);
-            card.setPadding(dp(10), dp(10), dp(10), dp(10));
+            card.setPadding(0, 0, 0, 0);
             card.setFocusable(true);
             card.setClickable(true);
             RecyclerView.LayoutParams clp = new RecyclerView.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            clp.setMargins(dp(6), dp(6), dp(6), dp(6));
+            clp.setMargins(dp(4), dp(4), dp(4), dp(4));
             card.setLayoutParams(clp);
 
             FrameLayout logoBox = new FrameLayout(MainActivity.this);
             GradientDrawable lbg = new GradientDrawable();
             lbg.setColor(LOGO_STAGE);
-            lbg.setCornerRadius(dp(10));
+            lbg.setCornerRadius(dp(4));
             logoBox.setBackground(lbg);
 
             ImageView logoView = new ImageView(MainActivity.this);
             logoView.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            logoView.setPadding(dp(10), dp(8), dp(10), dp(8));
+            logoView.setPadding(dp(12), dp(12), dp(12), dp(26));
             GradientDrawable logoStageBg = new GradientDrawable();
-            logoStageBg.setColor(Color.parseColor("#EBFFFFFF"));
-            logoStageBg.setCornerRadius(dp(10));
+            logoStageBg.setColor(Color.parseColor("#F2FFFFFF"));
+            logoStageBg.setCornerRadius(dp(4));
             logoView.setBackground(logoStageBg);
             logoView.setVisibility(View.GONE);
             FrameLayout.LayoutParams lvLp = new FrameLayout.LayoutParams(
-                    dp(isPhoneDevice ? 104 : 122), dp(isPhoneDevice ? 54 : 62));
-            lvLp.gravity = Gravity.CENTER;
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            lvLp.setMargins(dp(6), dp(6), dp(6), dp(24));
             logoBox.addView(logoView, lvLp);
 
             TextView fallbackView = new TextView(MainActivity.this);
-            fallbackView.setTextColor(Color.parseColor("#F1F5F9"));
+            fallbackView.setTextColor(Color.parseColor("#FFFFFF"));
             fallbackView.setTextSize(26);
             fallbackView.setTypeface(Typeface.DEFAULT_BOLD);
             fallbackView.setGravity(Gravity.CENTER);
+            fallbackView.setPadding(0, 0, 0, dp(20));
             logoBox.addView(fallbackView, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-            // Pulsing LIVE dot + number pill
+            // LIVE dot + channel number pill
             LinearLayout badgePill = new LinearLayout(MainActivity.this);
             badgePill.setOrientation(LinearLayout.HORIZONTAL);
             badgePill.setGravity(Gravity.CENTER_VERTICAL);
-            badgePill.setPadding(dp(7), dp(3), dp(7), dp(3));
+            badgePill.setPadding(dp(6), dp(2), dp(6), dp(2));
             GradientDrawable bb = new GradientDrawable();
-            bb.setColor(Color.parseColor("#B3000000"));
-            bb.setCornerRadius(dp(10));
+            bb.setColor(Color.parseColor("#CC000000"));
+            bb.setCornerRadius(dp(4));
             badgePill.setBackground(bb);
 
             View liveDot = new View(MainActivity.this);
             GradientDrawable dotBg = new GradientDrawable();
             dotBg.setShape(GradientDrawable.OVAL);
-            dotBg.setColor(Color.parseColor("#FF4D4D"));
+            dotBg.setColor(Color.parseColor("#E50914"));
             liveDot.setBackground(dotBg);
-            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(6), dp(6));
-            dlp.setMargins(0, 0, dp(5), 0);
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(5), dp(5));
+            dlp.setMargins(0, 0, dp(4), 0);
             badgePill.addView(liveDot, dlp);
 
             TextView badgeView = new TextView(MainActivity.this);
             badgeView.setTextColor(TEXT_PRIMARY);
-            badgeView.setTextSize(10);
+            badgeView.setTextSize(9);
             badgeView.setTypeface(Typeface.DEFAULT_BOLD);
             badgePill.addView(badgeView);
 
             FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             bp.gravity = Gravity.TOP | Gravity.START;
-            bp.setMargins(dp(7), dp(7), 0, 0);
+            bp.setMargins(dp(6), dp(6), 0, 0);
             logoBox.addView(badgePill, bp);
 
             TextView favView = new TextView(MainActivity.this);
-            favView.setText("FAV");
-            favView.setTextColor(Color.parseColor("#08080C"));
+            favView.setText("★");
+            favView.setTextColor(Color.WHITE);
             favView.setTextSize(10);
             favView.setTypeface(Typeface.DEFAULT_BOLD);
-            favView.setPadding(dp(6), dp(2), dp(6), dp(2));
+            favView.setPadding(dp(5), dp(1), dp(5), dp(1));
             FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             fp.gravity = Gravity.TOP | Gravity.END;
@@ -1060,34 +1033,47 @@ public class MainActivity extends Activity {
             logoBox.addView(favView, fp);
 
             TextView qView = new TextView(MainActivity.this);
-            qView.setTextColor(Color.WHITE);
-            qView.setTextSize(10);
+            qView.setTextColor(Color.parseColor("#46D369"));
+            qView.setTextSize(9);
             qView.setTypeface(Typeface.DEFAULT_BOLD);
-            qView.setPadding(dp(6), dp(2), dp(6), dp(2));
+            qView.setPadding(dp(5), dp(1), dp(5), dp(1));
             GradientDrawable qb = new GradientDrawable();
-            qb.setColor(Color.parseColor("#990F172A"));
-            qb.setCornerRadius(dp(6));
+            qb.setColor(Color.parseColor("#CC000000"));
+            qb.setCornerRadius(dp(4));
             qView.setBackground(qb);
             FrameLayout.LayoutParams qp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            qp.gravity = Gravity.BOTTOM | Gravity.END;
-            qp.setMargins(0, 0, dp(6), dp(6));
+            qp.gravity = Gravity.TOP | Gravity.END;
+            qp.setMargins(0, dp(6), dp(6), 0);
             logoBox.addView(qView, qp);
 
-            // Fixed 16:9-ish logo stage height for uniform grid alignment
-            card.addView(logoBox, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(isPhoneDevice ? 112 : 122)));
-
-            // Fixed 2-line TextView so all cards have identical height!
+            // Overlay Channel Title at bottom of 16:9 card (Netflix style)
             TextView nameView = new TextView(MainActivity.this);
-            nameView.setTypeface(fontMedium);
-            nameView.setGravity(Gravity.CENTER);
-            nameView.setLines(2);
-            nameView.setMaxLines(2);
+            nameView.setTypeface(Typeface.DEFAULT_BOLD);
+            nameView.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            nameView.setSingleLine(true);
             nameView.setEllipsize(TextUtils.TruncateAt.END);
-            nameView.setPadding(dp(2), dp(8), dp(2), 0);
-            card.addView(nameView, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            nameView.setPadding(dp(8), dp(10), dp(8), dp(6));
+            GradientDrawable nameScrim = new GradientDrawable(
+                    GradientDrawable.Orientation.BOTTOM_TOP,
+                    new int[]{Color.parseColor("#EB000000"), Color.parseColor("#99000000"), Color.TRANSPARENT});
+            nameView.setBackground(nameScrim);
+            FrameLayout.LayoutParams nvLp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            nvLp.gravity = Gravity.BOTTOM;
+            nvLp.setMargins(0, 0, 0, dp(3));
+            logoBox.addView(nameView, nvLp);
+
+            // 3dp Netflix crimson progress bar along bottom edge
+            View redBar = new View(MainActivity.this);
+            redBar.setBackgroundColor(Color.parseColor("#E50914"));
+            FrameLayout.LayoutParams rbLp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(3));
+            rbLp.gravity = Gravity.BOTTOM;
+            logoBox.addView(redBar, rbLp);
+
+            card.addView(logoBox, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(isPhoneDevice ? 102 : 128)));
 
             return new VH(card);
         }

@@ -149,13 +149,15 @@ export function ChannelRow({
                       LIVE
                     </span>
 
-                    <div className="flex h-full flex-col justify-end bg-gradient-to-t from-black/90 via-black/30 to-transparent p-2.5">
+                    <div className="flex h-full flex-col justify-end bg-gradient-to-t from-black/90 via-black/30 to-transparent p-2.5 pt-7">
                       {ch.logoUrl ? (
-                        <img
-                          src={ch.logoUrl}
-                          alt={ch.name}
-                          className="mb-2 h-8 w-auto max-w-[90%] self-start rounded-[2px] bg-white/90 object-contain p-1"
-                        />
+                        <div className="mb-2 flex flex-1 items-center justify-center overflow-hidden rounded-[4px] bg-white/95 p-2">
+                          <img
+                            src={ch.logoUrl}
+                            alt={ch.name}
+                            className="h-full w-full object-contain"
+                          />
+                        </div>
                       ) : null}
                       <div className="truncate text-xs font-bold text-white sm:text-sm">
                         {ch.name}
@@ -194,16 +196,18 @@ export function ChannelRow({
                   LIVE
                 </span>
 
-                <div className="flex h-full flex-col justify-between p-3 pt-8">
-                  <div className="flex items-center justify-center">
+                <div className="relative flex h-full flex-col justify-between">
+                  <div className="flex flex-1 items-center justify-center overflow-hidden p-3 pt-7 pb-10">
                     {ch.logoUrl ? (
-                      <img
-                        src={ch.logoUrl}
-                        alt={ch.name}
-                        className="h-10 max-w-[120px] rounded-[4px] bg-white/95 object-contain px-2 py-1"
-                      />
+                      <div className="flex h-full w-full items-center justify-center rounded-[4px] bg-white/95 p-2">
+                        <img
+                          src={ch.logoUrl}
+                          alt={ch.name}
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
                     ) : (
-                      <span className="text-xl font-black tracking-[-0.03em] text-white/90">
+                      <span className="text-2xl font-black tracking-[-0.03em] text-white/90">
                         {ch.name
                           .split(" ")
                           .slice(0, 2)
@@ -214,12 +218,12 @@ export function ChannelRow({
                     )}
                   </div>
 
-                  <div>
+                  <div className="pointer-events-none absolute right-0 bottom-0 left-0 bg-gradient-to-t from-black/95 via-black/70 to-transparent px-3 pt-5 pb-2">
                     <div className="truncate text-sm font-bold text-white">
                       {ch.name}
                     </div>
                     <div className="flex items-center justify-between gap-2 text-[11px] text-[#D2D2D2]">
-                      <span className="truncate">{ch.currentProgram}</span>
+                      <span className="truncate">{ch.category}</span>
                       <span className="shrink-0 font-semibold text-[#46D369]">
                         {ch.resolution === "4K ULTRA HD" ? "4K" : ch.resolution}
                       </span>

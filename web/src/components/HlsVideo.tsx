@@ -11,6 +11,8 @@ interface HlsVideoProps {
   src: string;
   muted?: boolean;
   autoPlay?: boolean;
+  paused?: boolean;
+  videoElRef?: React.MutableRefObject<HTMLVideoElement | null>;
   className?: string;
   preferredLevel?: number;
   onLevels?: (levels: HlsQualityLevel[]) => void;
@@ -21,6 +23,8 @@ export function HlsVideo({
   src,
   muted = true,
   autoPlay = true,
+  paused = false,
+  videoElRef,
   className = "",
   preferredLevel = -1,
   onLevels,
@@ -113,6 +117,13 @@ export function HlsVideo({
   }, [muted]);
 
   useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (paused) v.pause();
+    else if (autoPlay) v.play().catch(() => {});
+  }, [paused, autoPlay]);
+
+  useEffect(() => {
     if (hlsRef.current && hlsRef.current.levels?.length) {
       hlsRef.current.currentLevel = preferredLevel;
     }
@@ -128,7 +139,10 @@ export function HlsVideo({
 
   return (
     <video
-      ref={videoRef}
+      ref={(el) => {
+        videoRef.current = el;
+        if (videoElRef) videoElRef.current = el;
+      }}
       muted={muted}
       playsInline
       autoPlay={autoPlay}

@@ -5,6 +5,10 @@ import {
   ChevronDown,
   ChevronUp,
   ListVideo,
+  Maximize2,
+  Pause,
+  PictureInPicture2,
+  Play,
   Volume2,
   VolumeX,
   X,
@@ -28,8 +32,11 @@ export function FullscreenPlayer({
   const [hudVisible, setHudVisible] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [aspectMode, setAspectMode] = useState<"contain" | "cover" | "fill">("contain");
   const [levels, setLevels] = useState<HlsQualityLevel[]>([]);
   const [preferredLevel, setPreferredLevel] = useState(-1);
+  const videoElRef = useRef<HTMLVideoElement | null>(null);
   const idleTimerRef = useRef<number | null>(null);
 
   const resetIdle = () => {
@@ -82,10 +89,18 @@ export function FullscreenPlayer({
       <HlsVideo
         src={channel.streamUrl}
         muted={muted}
+        paused={paused}
+        videoElRef={videoElRef}
         autoPlay
         preferredLevel={preferredLevel}
         onLevels={setLevels}
-        className="h-full w-full object-contain"
+        className={`h-full w-full ${
+          aspectMode === "cover"
+            ? "object-cover"
+            : aspectMode === "fill"
+            ? "object-fill"
+            : "object-contain"
+        }`}
       />
 
       {/* Auto-hiding HUD */}
@@ -174,7 +189,15 @@ export function FullscreenPlayer({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  aria-label={paused ? "Play" : "Pause"}
+                  onClick={() => setPaused((p) => !p)}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-black/60 text-white transition hover:border-white"
+                >
+                  {paused ? <Play className="h-4 w-4 fill-white" /> : <Pause className="h-4 w-4" />}
+                </button>
                 <button
                   type="button"
                   aria-label="Toggle Mute"
@@ -182,6 +205,31 @@ export function FullscreenPlayer({
                   className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-black/60 text-white transition hover:border-white"
                 >
                   {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAspectMode((a) =>
+                      a === "contain" ? "cover" : a === "cover" ? "fill" : "contain"
+                    )
+                  }
+                  className="inline-flex items-center gap-1 rounded-[4px] border border-white/30 bg-black/65 px-3 py-2 text-xs font-bold text-white transition hover:border-white"
+                >
+                  <Maximize2 className="h-3.5 w-3.5" />
+                  {aspectMode === "contain" ? "Fit" : aspectMode === "cover" ? "Zoom" : "Stretch"}
+                </button>
+                <button
+                  type="button"
+                  aria-label="Picture in Picture"
+                  onClick={() => {
+                    const v = videoElRef.current;
+                    if (v && document.pictureInPictureEnabled) {
+                      v.requestPictureInPicture?.().catch(() => {});
+                    }
+                  }}
+                  className="hidden items-center gap-1 rounded-[4px] border border-white/30 bg-black/65 px-3 py-2 text-xs font-bold text-white transition hover:border-white sm:inline-flex"
+                >
+                  <PictureInPicture2 className="h-3.5 w-3.5" /> PiP
                 </button>
                 <button
                   type="button"
