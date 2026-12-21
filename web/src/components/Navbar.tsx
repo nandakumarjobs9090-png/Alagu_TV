@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, Search, Tv, User, X } from "lucide-react";
 import {
-  IPTV_ORG_PRESETS,
+  COUNTRY_SOURCES,
+  LANGUAGE_SOURCES,
   type Channel,
   type HouseholdProfile,
 } from "../data/channels";
@@ -13,8 +14,8 @@ interface NavbarProps {
   onSearchChange: (q: string) => void;
   channels: Channel[];
   onZapChannel: (ch: Channel) => void;
-  activePreset: string;
-  onSelectPreset: (presetId: string) => void;
+  activeSourceId: string;
+  onSelectSource: (sourceId: string) => void;
   profile: HouseholdProfile;
   onSwitchProfile: () => void;
 }
@@ -25,7 +26,8 @@ const NAV_TABS = [
   "Sports",
   "Entertainment",
   "Movies",
-  "By Country",
+  "Music",
+  "Kids",
   "Favorites",
 ];
 
@@ -36,8 +38,8 @@ export function Navbar({
   onSearchChange,
   channels,
   onZapChannel,
-  activePreset,
-  onSelectPreset,
+  activeSourceId,
+  onSelectSource,
   profile,
   onSwitchProfile,
 }: NavbarProps) {
@@ -97,12 +99,12 @@ export function Navbar({
           </nav>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {/* Expanding Search Bar */}
           <div
             className={`flex items-center overflow-hidden rounded-[4px] border transition-all duration-300 ${
               searchOpen
-                ? "w-[200px] border-white/50 bg-black/85 px-2.5 sm:w-[260px]"
+                ? "w-[180px] border-white/50 bg-black/85 px-2.5 sm:w-[240px]"
                 : "w-9 border-transparent bg-transparent"
             }`}
           >
@@ -119,7 +121,7 @@ export function Navbar({
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Channel, country, language"
+              placeholder="Search channels"
               className={`w-full bg-transparent text-xs text-white placeholder-[#808080] focus:outline-none ${
                 searchOpen ? "opacity-100" : "pointer-events-none opacity-0"
               }`}
@@ -136,8 +138,31 @@ export function Navbar({
             )}
           </div>
 
+          {/* Country & Language Selector (Remembered in localStorage) */}
+          <select
+            aria-label="Country or Language"
+            value={activeSourceId}
+            onChange={(e) => onSelectSource(e.target.value)}
+            className="max-w-[155px] truncate whitespace-nowrap rounded-[4px] border border-white/20 bg-black/65 px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none"
+          >
+            <optgroup label="By Country" className="bg-[#181818]">
+              {COUNTRY_SOURCES.map((s) => (
+                <option key={s.id} value={s.id} className="bg-[#181818]">
+                  {s.label}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="By Language" className="bg-[#181818]">
+              {LANGUAGE_SOURCES.map((s) => (
+                <option key={s.id} value={s.id} className="bg-[#181818]">
+                  {s.label}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+
           {/* Quick Channel Zap */}
-          <div className="hidden items-center gap-1.5 rounded-[4px] border border-white/20 bg-black/55 px-2 py-1 sm:flex">
+          <div className="hidden items-center gap-1.5 rounded-[4px] border border-white/20 bg-black/55 px-2 py-1 md:flex">
             <Tv className="h-3.5 w-3.5 text-[#E50914]" />
             <select
               aria-label="Quick Channel Zap"
@@ -146,12 +171,12 @@ export function Navbar({
                 const found = channels.find((c) => c.id === e.target.value);
                 if (found) onZapChannel(found);
               }}
-              className="bg-transparent text-xs font-medium text-white focus:outline-none"
+              className="max-w-[120px] bg-transparent text-xs font-medium text-white focus:outline-none"
             >
               <option value="" className="bg-[#181818]">
                 Zap CH...
               </option>
-              {channels.map((ch) => (
+              {channels.slice(0, 60).map((ch) => (
                 <option key={ch.id} value={ch.id} className="bg-[#181818]">
                   CH {ch.channelNumber} · {ch.name}
                 </option>
@@ -159,28 +184,14 @@ export function Navbar({
             </select>
           </div>
 
-          {/* M3U Source Switcher */}
-          <select
-            aria-label="Playlist source"
-            value={activePreset}
-            onChange={(e) => onSelectPreset(e.target.value)}
-            className="hidden max-w-[165px] truncate whitespace-nowrap rounded-[4px] border border-white/20 bg-black/55 px-2.5 py-1.5 text-xs font-medium text-[#D2D2D2] focus:outline-none md:block"
-          >
-            {IPTV_ORG_PRESETS.map((p) => (
-              <option key={p.id} value={p.id} className="bg-[#181818]">
-                {p.label}
-              </option>
-            ))}
-          </select>
-
           <a
-            href="https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v5.1.apk"
+            href="https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v6.0.apk"
             download
-            title="Download Android TV & Mobile APK (v5.1)"
+            title="Download Android TV & Mobile APK (v6.0)"
             className="hidden items-center gap-1.5 rounded-[4px] bg-[#E50914] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#c80812] xl:inline-flex"
           >
             <Download className="h-3.5 w-3.5" />
-            APK v5.1
+            APK v6.0
           </a>
 
           <button

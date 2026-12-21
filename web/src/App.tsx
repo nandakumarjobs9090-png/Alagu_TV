@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import {
-  CHANNELS,
-  IPTV_ORG_PRESETS,
+  ALL_PLAYLIST_SOURCES,
+  detectInitialSourceId,
   fetchM3uAsChannels,
   type Channel,
   type HouseholdProfile,
@@ -20,49 +20,79 @@ export function App() {
     () => sessionStorage.getItem("alagu_intro_seen") === "1"
   );
   const [profile, setProfile] = useState<HouseholdProfile | null>(null);
-  const [channels, setChannels] = useState<Channel[]>(CHANNELS);
-  const [activePreset, setActivePreset] = useState("demo");
-  const [loadingPreset, setLoadingPreset] = useState(false);
+  const [channels, setChannels] = useState<Channel[]>([]);
+  const [activeSourceId, setActiveSourceId] = useState<string>("country_in");
+  const [loadingSource, setLoadingSource] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string>("");
 
   const [activeCategory, setActiveCategory] = useState("All Channels");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const [favorites, setFavorites] = useState<Set<string>>(
-    () => new Set(["ch-101", "ch-102", "ch-103"])
-  );
-  const [pinnedIds, setPinnedIds] = useState<Set<string>>(() => new Set());
+  const [favorites, setFavorites] = useState<Set<string>>(() => {
+    try {
+      const raw = localStorage.getItem("alagu_favorites");
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch {
+      return new Set();
+    }
+  });
+  const [pinnedIds, setPinnedIds] = useState<Set<string>>(new Set());
+  const [recentStreams, setRecentStreams] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem("alagu_recent_streams");
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const [guideChannel, setGuideChannel] = useState<Channel | null>(null);
   const [playingChannel, setPlayingChannel] = useState<Channel | null>(null);
 
-  const handleSelectProfile = (p: HouseholdProfile) => {
-    setProfile(p);
-    setActiveCategory(p.defaultCategory);
+  const loadSource = async (sourceId: string) => {
+    const src =
+      ALL_PLAYLIST_SOURCES.find((s) => s.id === sourceId) ||
+      ALL_PLAYLIST_SOURCES[0];
+    setActiveSourceId(src.id);
+    localStorage.setItem("alagu_source_id", src.id);
+    setLoadingSource(true);
+    setLoadError("");
+    try {
+      const list = await fetchM3uAsChannels(src);
+      setChannels(list);
+    } catch {
+      setLoadError(`Could not load ${src.label}. Check connection and retry.`);
+    } finally {
+      setLoadingSource(false);
+    }
   };
 
-  const handleSelectPreset = async (presetId: string) => {
-    setActivePreset(presetId);
-    const preset = IPTV_ORG_PRESETS.find((p) => p.id === presetId);
-    if (!preset || !preset.url) {
-      setChannels(CHANNELS);
-      return;
-    }
-    setLoadingPreset(true);
-    try {
-      const loaded = await fetchM3uAsChannels(preset.url);
-      if (loaded.length > 0) setChannels(loaded);
-    } catch {
-      setChannels(CHANNELS);
-    } finally {
-      setLoadingPreset(false);
-    }
+  useEffect(() => {
+    let mounted = true;
+    detectInitialSourceId().then((id) => {
+      if (mounted) loadSource(id);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const handleWatchChannel = (ch: Channel) => {
+    setGuideChannel(null);
+    setPlayingChannel(ch);
+    setRecentStreams((prev) => {
+      const next = [ch.streamUrl, ...prev.filter((u) => u !== ch.streamUrl)].slice(0, 10);
+      localStorage.setItem("alagu_recent_streams", JSON.stringify(next));
+      return next;
+    });
   };
 
   const toggleFavorite = (ch: Channel) => {
     setFavorites((prev) => {
       const next = new Set(prev);
-      if (next.has(ch.id)) next.delete(ch.id);
-      else next.add(ch.id);
+      if (next.has(ch.streamUrl)) next.delete(ch.streamUrl);
+      else next.add(ch.streamUrl);
+      localStorage.setItem("alagu_favorites", JSON.stringify([...next]));
       return next;
     });
   };
@@ -76,6 +106,30 @@ export function App() {
     });
   };
 
+  const recentChannels = useMemo(() => {
+    const matched: Channel[] = [];
+    for (const url of recentStreams) {
+      const found = channels.find((c) => c.streamUrl === url);
+      if (found) matched.push(found);
+    }
+    return matched;
+  }, [recentStreams, channels]);
+
+  // Top 10 row populated by Recently Viewed (fallback to top 10 live channels on first visit)
+  const top10RecentOrFallback = useMemo(() => {
+    const list = recentChannels.length > 0 ? recentChannels : channels.slice(0, 10);
+    return list.slice(0, 10).map((c, idx) => ({
+      ...c,
+      isTop10: true,
+      top10Rank: idx + 1,
+    }));
+  }, [recentChannels, channels]);
+
+  // Hero = 1 most recently viewed channel (fallback to first live channel)
+  const heroChannel = useMemo(() => {
+    return recentChannels[0] || channels[0] || null;
+  }, [recentChannels, channels]);
+
   const filteredChannels = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return channels.filter((ch) => {
@@ -86,40 +140,50 @@ export function App() {
         ch.language.toLowerCase().includes(q) ||
         ch.category.toLowerCase().includes(q);
       if (!matchesQuery) return false;
-      if (activeCategory === "All Channels" || activeCategory === "By Country") return true;
-      if (activeCategory === "Favorites") return favorites.has(ch.id);
+      if (activeCategory === "All Channels") return true;
+      if (activeCategory === "Favorites") return favorites.has(ch.streamUrl);
       return ch.category === activeCategory;
     });
   }, [channels, searchQuery, activeCategory, favorites]);
-
-  const featuredChannel = useMemo(() => {
-    return (
-      filteredChannels[0] ||
-      channels.find((c) => c.id === "ch-101") ||
-      channels[0]
-    );
-  }, [filteredChannels, channels]);
-
-  const top10Channels = useMemo(
-    () => channels.filter((c) => c.isTop10).slice(0, 10),
-    [channels]
-  );
 
   const pinnedChannels = useMemo(
     () => channels.filter((c) => pinnedIds.has(c.id)),
     [channels, pinnedIds]
   );
 
+  const categoryRows = useMemo(() => {
+    const cats: Channel["category"][] = [
+      "Entertainment",
+      "News",
+      "Sports",
+      "Movies",
+      "Music",
+      "Kids",
+      "Religious",
+      "Other",
+    ];
+    return cats
+      .map((cat) => ({
+        title: cat,
+        items: channels.filter((c) => c.category === cat),
+      }))
+      .filter((r) => r.items.length > 0);
+  }, [channels]);
+
   const isFiltering =
-    searchQuery.trim().length > 0 ||
-    (activeCategory !== "All Channels" && activeCategory !== "By Country");
+    searchQuery.trim().length > 0 || activeCategory !== "All Channels";
 
   return (
     <div className="min-h-screen bg-[#141414] text-white">
       {!introDone && <BrandIntro onComplete={() => setIntroDone(true)} />}
 
       {introDone && !profile && (
-        <ProfileGate onSelectProfile={handleSelectProfile} />
+        <ProfileGate
+          onSelectProfile={(p) => {
+            setProfile(p);
+            setActiveCategory(p.defaultCategory);
+          }}
+        />
       )}
 
       {introDone && profile && (
@@ -130,169 +194,102 @@ export function App() {
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             channels={channels}
-            onZapChannel={(ch) => setPlayingChannel(ch)}
-            activePreset={activePreset}
-            onSelectPreset={handleSelectPreset}
+            onZapChannel={handleWatchChannel}
+            activeSourceId={activeSourceId}
+            onSelectSource={loadSource}
             profile={profile}
             onSwitchProfile={() => setProfile(null)}
           />
 
           <main className="pb-16">
-            {!isFiltering && activeCategory !== "By Country" && featuredChannel && (
+            {!isFiltering && heroChannel && (
               <HeroBillboard
-                channel={featuredChannel}
-                onWatchLive={(ch) => setPlayingChannel(ch)}
+                channel={heroChannel}
+                isRecent={recentChannels.length > 0}
+                onWatchLive={handleWatchChannel}
                 onOpenGuide={(ch) => setGuideChannel(ch)}
               />
             )}
 
             <div
               className={`relative z-20 ${
-                !isFiltering && activeCategory !== "By Country"
+                !isFiltering && heroChannel
                   ? "-mt-16 sm:-mt-24"
                   : "pt-24 sm:pt-20"
               }`}
             >
-              {loadingPreset && (
-                <div className="mx-auto max-w-[1440px] px-4 py-3 text-xs font-semibold text-[#D2D2D2] sm:px-8">
-                  Loading live M3U playlist...
+              {loadingSource && (
+                <div className="mx-auto max-w-[1440px] px-4 py-8 text-sm font-semibold text-[#D2D2D2] sm:px-8">
+                  Loading live iptv-org channels...
                 </div>
               )}
 
-              {isFiltering ? (
+              {loadError && (
+                <div className="mx-auto max-w-[1440px] px-4 py-4 text-sm text-[#E50914] sm:px-8">
+                  {loadError}
+                </div>
+              )}
+
+              {!loadingSource && isFiltering ? (
                 <ChannelRow
                   title={`${activeCategory}${searchQuery ? ` · "${searchQuery}"` : ""} (${filteredChannels.length})`}
                   channels={filteredChannels}
                   favorites={favorites}
                   pinnedIds={pinnedIds}
-                  onWatchLive={(ch) => setPlayingChannel(ch)}
+                  onWatchLive={handleWatchChannel}
                   onOpenGuide={(ch) => setGuideChannel(ch)}
                   onToggleFavorite={toggleFavorite}
                   onTogglePin={togglePin}
                 />
-              ) : activeCategory === "By Country" ? (
-                <>
-                  {["India", "United States", "United Kingdom", "Germany", "UAE", "Global"].map(
-                    (country) => {
-                      const list = channels.filter((c) => c.country === country);
-                      return (
-                        <ChannelRow
-                          key={country}
-                          title={`${country} (${list.length})`}
-                          channels={list}
-                          favorites={favorites}
-                          pinnedIds={pinnedIds}
-                          onWatchLive={(ch) => setPlayingChannel(ch)}
-                          onOpenGuide={(ch) => setGuideChannel(ch)}
-                          onToggleFavorite={toggleFavorite}
-                          onTogglePin={togglePin}
-                        />
-                      );
-                    }
-                  )}
-                </>
               ) : (
-                <>
-                  {pinnedChannels.length > 0 && (
-                    <ChannelRow
-                      title="Pinned Channels"
-                      channels={pinnedChannels}
-                      favorites={favorites}
-                      pinnedIds={pinnedIds}
-                      onWatchLive={(ch) => setPlayingChannel(ch)}
-                      onOpenGuide={(ch) => setGuideChannel(ch)}
-                      onToggleFavorite={toggleFavorite}
-                      onTogglePin={togglePin}
-                    />
-                  )}
-
-                  {top10Channels.length > 0 && (
-                    <ChannelRow
-                      title="Top 10 Most Watched Live Channels"
-                      channels={top10Channels}
-                      variant="top10"
-                      favorites={favorites}
-                      pinnedIds={pinnedIds}
-                      onWatchLive={(ch) => setPlayingChannel(ch)}
-                      onOpenGuide={(ch) => setGuideChannel(ch)}
-                      onToggleFavorite={toggleFavorite}
-                      onTogglePin={togglePin}
-                    />
-                  )}
-
-                  <ChannelRow
-                    title="Global Breaking News"
-                    channels={channels.filter((c) => c.category === "News")}
-                    favorites={favorites}
-                    pinnedIds={pinnedIds}
-                    onWatchLive={(ch) => setPlayingChannel(ch)}
-                    onOpenGuide={(ch) => setGuideChannel(ch)}
-                    onToggleFavorite={toggleFavorite}
-                    onTogglePin={togglePin}
-                  />
-
-                  <ChannelRow
-                    title="Live Sports & Arenas"
-                    channels={channels.filter((c) => c.category === "Sports")}
-                    favorites={favorites}
-                    pinnedIds={pinnedIds}
-                    onWatchLive={(ch) => setPlayingChannel(ch)}
-                    onOpenGuide={(ch) => setGuideChannel(ch)}
-                    onToggleFavorite={toggleFavorite}
-                    onTogglePin={togglePin}
-                  />
-
-                  <ChannelRow
-                    title="South Asian & Tamil Entertainment"
-                    channels={channels.filter(
-                      (c) =>
-                        c.language === "Tamil" ||
-                        c.language === "Hindi" ||
-                        c.category === "Entertainment"
+                !loadingSource && (
+                  <>
+                    {pinnedChannels.length > 0 && (
+                      <ChannelRow
+                        title="Pinned Channels"
+                        channels={pinnedChannels}
+                        favorites={favorites}
+                        pinnedIds={pinnedIds}
+                        onWatchLive={handleWatchChannel}
+                        onOpenGuide={(ch) => setGuideChannel(ch)}
+                        onToggleFavorite={toggleFavorite}
+                        onTogglePin={togglePin}
+                      />
                     )}
-                    favorites={favorites}
-                    pinnedIds={pinnedIds}
-                    onWatchLive={(ch) => setPlayingChannel(ch)}
-                    onOpenGuide={(ch) => setGuideChannel(ch)}
-                    onToggleFavorite={toggleFavorite}
-                    onTogglePin={togglePin}
-                  />
 
-                  <ChannelRow
-                    title="US & UK Networks"
-                    channels={channels.filter(
-                      (c) => c.countryCode === "US" || c.countryCode === "UK"
+                    {top10RecentOrFallback.length > 0 && (
+                      <ChannelRow
+                        title={
+                          recentChannels.length > 0
+                            ? "Top 10 Recently Watched Live Channels"
+                            : "Top 10 Live Channels"
+                        }
+                        channels={top10RecentOrFallback}
+                        variant="top10"
+                        favorites={favorites}
+                        pinnedIds={pinnedIds}
+                        onWatchLive={handleWatchChannel}
+                        onOpenGuide={(ch) => setGuideChannel(ch)}
+                        onToggleFavorite={toggleFavorite}
+                        onTogglePin={togglePin}
+                      />
                     )}
-                    favorites={favorites}
-                    pinnedIds={pinnedIds}
-                    onWatchLive={(ch) => setPlayingChannel(ch)}
-                    onOpenGuide={(ch) => setGuideChannel(ch)}
-                    onToggleFavorite={toggleFavorite}
-                    onTogglePin={togglePin}
-                  />
 
-                  <ChannelRow
-                    title="24/7 Music & Culture"
-                    channels={channels.filter((c) => c.category === "Music")}
-                    favorites={favorites}
-                    pinnedIds={pinnedIds}
-                    onWatchLive={(ch) => setPlayingChannel(ch)}
-                    onOpenGuide={(ch) => setGuideChannel(ch)}
-                    onToggleFavorite={toggleFavorite}
-                    onTogglePin={togglePin}
-                  />
-
-                  <ChannelRow
-                    title="Kids & Science"
-                    channels={channels.filter((c) => c.category === "Kids")}
-                    favorites={favorites}
-                    pinnedIds={pinnedIds}
-                    onWatchLive={(ch) => setPlayingChannel(ch)}
-                    onOpenGuide={(ch) => setGuideChannel(ch)}
-                    onToggleFavorite={toggleFavorite}
-                    onTogglePin={togglePin}
-                  />
-                </>
+                    {categoryRows.map((row) => (
+                      <ChannelRow
+                        key={row.title}
+                        title={`${row.title} (${row.items.length})`}
+                        channels={row.items}
+                        favorites={favorites}
+                        pinnedIds={pinnedIds}
+                        onWatchLive={handleWatchChannel}
+                        onOpenGuide={(ch) => setGuideChannel(ch)}
+                        onToggleFavorite={toggleFavorite}
+                        onTogglePin={togglePin}
+                      />
+                    ))}
+                  </>
+                )
               )}
             </div>
           </main>
@@ -300,7 +297,7 @@ export function App() {
           <footer className="border-t border-white/10 bg-black/50 py-8 text-xs text-[#808080]">
             <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 sm:px-8">
               <div>
-                <span className="font-bold text-white">ALAGU CLOUD TV</span> · Simple M3U player. Does not host or provide any media content.
+                <span className="font-bold text-white">ALAGU CLOUD TV</span> · Simple M3U player. Does not host or provide any media content. Streams from iptv-org.
               </div>
               <div className="flex items-center gap-5">
                 <a
@@ -312,11 +309,11 @@ export function App() {
                   GitHub
                 </a>
                 <a
-                  href="https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v5.1.apk"
+                  href="https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v6.0.apk"
                   download
                   className="font-semibold text-[#E50914] hover:underline"
                 >
-                  Download Android APK (v5.1)
+                  Download Android APK (v6.0)
                 </a>
               </div>
             </div>
@@ -327,12 +324,9 @@ export function App() {
               <ChannelGuideModal
                 channel={guideChannel}
                 allChannels={channels}
-                isFavorite={favorites.has(guideChannel.id)}
+                isFavorite={favorites.has(guideChannel.streamUrl)}
                 onClose={() => setGuideChannel(null)}
-                onWatchLive={(ch) => {
-                  setGuideChannel(null);
-                  setPlayingChannel(ch);
-                }}
+                onWatchLive={handleWatchChannel}
                 onToggleFavorite={toggleFavorite}
                 onSelectSimilar={(sim) => setGuideChannel(sim)}
               />
@@ -345,7 +339,7 @@ export function App() {
                 channel={playingChannel}
                 channels={channels}
                 onClose={() => setPlayingChannel(null)}
-                onSelectChannel={(ch) => setPlayingChannel(ch)}
+                onSelectChannel={handleWatchChannel}
               />
             )}
           </AnimatePresence>

@@ -1,59 +1,60 @@
-import { useState } from "react";
-import { Info, Play, Volume2, VolumeX } from "lucide-react";
-import { HlsVideo } from "./HlsVideo";
+import { Info, Play } from "lucide-react";
 import type { Channel } from "../data/channels";
 
 interface HeroBillboardProps {
   channel: Channel;
+  isRecent: boolean;
   onWatchLive: (channel: Channel) => void;
   onOpenGuide: (channel: Channel) => void;
 }
 
 export function HeroBillboard({
   channel,
+  isRecent,
   onWatchLive,
   onOpenGuide,
 }: HeroBillboardProps) {
-  const [muted, setMuted] = useState(true);
-
   return (
-    <section className="relative h-[85vh] min-h-[540px] w-full overflow-hidden bg-black">
-      {/* Live muted HLS preview backdrop */}
+    <section className="relative h-[78vh] min-h-[480px] w-full overflow-hidden bg-black">
+      {/* Clean cinema backdrop artwork (no background video) */}
       <div
         className="absolute inset-0"
         style={{ background: channel.previewBackdrop }}
-      >
-        <HlsVideo
-          src={channel.streamUrl}
-          muted={muted}
-          autoPlay
-          className="h-full w-full object-cover opacity-85"
-        />
-      </div>
+      />
+
+      {channel.logoUrl && (
+        <div className="pointer-events-none absolute inset-y-0 right-8 hidden items-center justify-center opacity-20 md:flex lg:right-20">
+          <img
+            src={channel.logoUrl}
+            alt=""
+            className="max-h-56 max-w-xs object-contain drop-shadow-[0_20px_50px_rgba(0,0,0,0.85)]"
+          />
+        </div>
+      )}
 
       {/* Dual-layer Netflix vignette */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(77deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.45) 45%, transparent 85%)",
+            "linear-gradient(77deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.45) 50%, transparent 85%)",
         }}
       />
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(to top, #141414 2%, rgba(20,20,20,0.55) 22%, transparent 45%)",
+            "linear-gradient(to top, #141414 3%, rgba(20,20,20,0.6) 24%, transparent 50%)",
         }}
       />
 
-      {/* Foreground metadata */}
+      {/* Foreground channel details */}
       <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-4 pb-24 sm:px-8 sm:pb-28">
         <div className="max-w-xl">
           <div className="mb-3 flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#E50914] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-white">
               <span className="animate-live-dot h-2 w-2 rounded-full bg-white" />
-              LIVE
+              {isRecent ? "RECENTLY WATCHED" : "LIVE NOW"}
             </span>
             <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#D2D2D2]">
               CH {channel.channelNumber} · {channel.countryCode} · {channel.category}
@@ -71,11 +72,10 @@ export function HeroBillboard({
             {channel.currentProgram}
           </p>
 
-          {/* Live EPG progress bar */}
           <div className="mt-3 max-w-md">
             <div className="mb-1 flex justify-between text-[11px] font-medium text-[#808080]">
               <span>On Air Now ({channel.programProgressPercent}%)</span>
-              <span>Next: {channel.nextProgram}</span>
+              <span>{channel.language} · {channel.country}</span>
             </div>
             <div className="h-[3px] w-full overflow-hidden rounded-[2px] bg-white/20">
               <div
@@ -107,18 +107,10 @@ export function HeroBillboard({
         </div>
       </div>
 
-      {/* Bottom-right Mute/Unmute + Signal badge */}
-      <div className="absolute right-4 bottom-24 z-10 flex items-center gap-3 sm:right-8 sm:bottom-28">
-        <button
-          type="button"
-          aria-label={muted ? "Unmute preview" : "Mute preview"}
-          onClick={() => setMuted((m) => !m)}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-black/50 text-white transition hover:border-white hover:bg-black/80"
-        >
-          {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-        </button>
+      {/* Bottom-right Signal badge */}
+      <div className="absolute right-4 bottom-24 z-10 hidden items-center gap-3 sm:right-8 sm:bottom-28 sm:flex">
         <div className="border-l-2 border-white/70 bg-black/60 py-1 pr-4 pl-3 text-xs font-bold uppercase tracking-[0.08em] text-white">
-          LIVE • <span className="text-[#46D369]">{channel.resolution}</span>
+          {channel.countryCode} • <span className="text-[#46D369]">{channel.resolution}</span>
         </div>
       </div>
     </section>

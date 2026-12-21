@@ -244,7 +244,7 @@ export function ChannelRow({
           <HoverCardPortal
             channel={hovered.channel}
             anchorRect={hovered.rect}
-            isFavorite={favorites.has(hovered.channel.id)}
+            isFavorite={favorites.has(hovered.channel.streamUrl)}
             isPinned={pinnedIds.has(hovered.channel.id)}
             onMouseEnter={cancelClose}
             onMouseLeave={handleCardLeave}

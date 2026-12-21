@@ -546,7 +546,7 @@ public class MainActivity extends Activity {
             avatar.setGravity(Gravity.CENTER);
             GradientDrawable avBg = new GradientDrawable();
             avBg.setColor(Color.parseColor(p.accentHex));
-            avBg.setCornerRadius(dp(18));
+            avBg.setCornerRadius(dp(4));
             avatar.setBackground(avBg);
             LinearLayout.LayoutParams avLp = new LinearLayout.LayoutParams(
                     dp(isPhoneDevice ? 50 : 68), dp(isPhoneDevice ? 50 : 68));
@@ -801,12 +801,10 @@ public class MainActivity extends Activity {
         hwLp.setMargins(0, 0, dp(10), 0);
         heroBtns.addView(heroWatchBtn, hwLp);
 
-        Button shuffleBtn = makePillButton("Shuffle", 13);
+        Button shuffleBtn = makePillButton("Channel Guide", 13);
         shuffleBtn.setOnClickListener(v -> {
-            if (!shownChannels.isEmpty()) {
-                int r = (int) (Math.random() * shownChannels.size());
-                playChannelAt(r);
-            }
+            Channel feat = getFeaturedChannel();
+            if (feat != null) showChannelOverlay(feat);
         });
         heroBtns.addView(shuffleBtn, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, dp(38)));
@@ -1136,7 +1134,10 @@ public class MainActivity extends Activity {
                 }
                 styleCard(h.card, h.nameView, hasFocus);
             });
-            h.card.setOnClickListener(v -> playChannelAt(h.getBindingAdapterPosition()));
+            h.card.setOnClickListener(v -> {
+                int p = h.getBindingAdapterPosition();
+                if (p >= 0 && p < shownChannels.size()) showChannelOverlay(shownChannels.get(p));
+            });
             h.card.setOnLongClickListener(v -> {
                 int p = h.getBindingAdapterPosition();
                 if (p >= 0 && p < shownChannels.size()) showChannelOverlay(shownChannels.get(p));
@@ -1201,7 +1202,10 @@ public class MainActivity extends Activity {
                 @Override
                 public void onBindViewHolder(ChannelAdapter.VH chVh, int i) {
                     Channel ch = items.get(i);
-                    chVh.badgeView.setText(String.format(Locale.US, "%02d  LIVE", i + 1));
+                    boolean isTop10 = railTitles.get(pos).startsWith("Top 10");
+                    chVh.badgeView.setText(isTop10
+                            ? String.format(Locale.US, "#%d  LIVE", i + 1)
+                            : String.format(Locale.US, "%02d  LIVE", i + 1));
                     chVh.nameView.setTextSize(cardTextSp);
                     chVh.nameView.setText(ch.name);
                     chVh.fallbackView.setText(makeInitials(ch.name));
@@ -1223,10 +1227,7 @@ public class MainActivity extends Activity {
                     loadLogo(ch.logo, chVh.logoView, chVh.fallbackView);
                     styleCard(chVh.card, chVh.nameView, chVh.card.isFocused());
                     chVh.card.setOnFocusChangeListener((v, f) -> styleCard(chVh.card, chVh.nameView, f));
-                    chVh.card.setOnClickListener(v -> {
-                        int idx = shownChannels.indexOf(ch);
-                        if (idx >= 0) playChannelAt(idx);
-                    });
+                    chVh.card.setOnClickListener(v -> showChannelOverlay(ch));
                     chVh.card.setOnLongClickListener(v -> {
                         showChannelOverlay(ch);
                         return true;
@@ -1249,18 +1250,33 @@ public class MainActivity extends Activity {
     private void buildHomeRails() {
         railTitles.clear();
         railLists.clear();
-        for (String cat : activeCategories) {
-            if ("Home".equals(cat)) continue;
-            List<Channel> list = new ArrayList<>();
-            if ("Recent".equals(cat)) {
-                for (String u : recentUrls) {
-                    for (Channel ch : allChannels) if (u.equals(ch.url)) { list.add(ch); break; }
+        List<Channel> top10 = new ArrayList<>();
+        for (String u : recentUrls) {
+            for (Channel ch : allChannels) {
+                if (u.equals(ch.url)) {
+                    top10.add(ch);
+                    break;
                 }
-            } else {
-                for (Channel ch : allChannels) {
-                    if (("Favorites".equals(cat) && favorites.contains(ch.url)) || cat.equals(ch.category)) {
-                        list.add(ch);
-                    }
+            }
+            if (top10.size() >= 10) break;
+        }
+        boolean hasRecent = !top10.isEmpty();
+        if (!hasRecent) {
+            for (int i = 0; i < Math.min(10, allChannels.size()); i++) {
+                top10.add(allChannels.get(i));
+            }
+        }
+        if (!top10.isEmpty()) {
+            railTitles.add(hasRecent ? "Top 10 Recently Watched" : "Top 10 Live Channels");
+            railLists.add(top10);
+        }
+
+        for (String cat : activeCategories) {
+            if ("Home".equals(cat) || "Recent".equals(cat)) continue;
+            List<Channel> list = new ArrayList<>();
+            for (Channel ch : allChannels) {
+                if (("Favorites".equals(cat) && favorites.contains(ch.url)) || cat.equals(ch.category)) {
+                    list.add(ch);
                 }
             }
             if (!list.isEmpty()) {
@@ -1273,7 +1289,7 @@ public class MainActivity extends Activity {
 
     private void styleCard(LinearLayout card, TextView nameView, boolean focused) {
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(14));
+        bg.setCornerRadius(dp(4));
         bg.setColor(focused ? SURFACE_CARD_FOCUS : SURFACE_CARD);
         bg.setStroke(dp(focused ? 3 : 1), focused ? Color.WHITE : BORDER_SUBTLE);
         card.setBackground(bg);
@@ -1915,16 +1931,137 @@ public class MainActivity extends Activity {
     }
 
     private void showChannelOverlay(Channel ch) {
-        List<ModalItem> items = new ArrayList<>();
-        items.add(new ModalItem("Play Now", () -> playChannelAt(shownChannels.indexOf(ch))));
+        modalOverlay.removeAllViews();
+        ScrollView sv = new ScrollView(this);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(22), dp(20), dp(22), dp(20));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.parseColor("#181818"));
+        bg.setCornerRadius(dp(4));
+        bg.setStroke(dp(1), Color.parseColor("#33FFFFFF"));
+        box.setBackground(bg);
+
+        TextView badge = new TextView(this);
+        String qText = ch.quality.isEmpty() ? "LIVE" : ch.quality;
+        badge.setText("● LIVE   •   " + ch.category.toUpperCase(Locale.ROOT) + "   •   " + qText);
+        badge.setTextColor(Color.parseColor("#E50914"));
+        badge.setTextSize(11);
+        badge.setTypeface(Typeface.DEFAULT_BOLD);
+        badge.setPadding(0, 0, 0, dp(6));
+        box.addView(badge);
+
+        TextView title = new TextView(this);
+        title.setText(ch.name);
+        title.setTextColor(TEXT_PRIMARY);
+        title.setTextSize(isPhoneDevice ? 22 : 26);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setPadding(0, 0, 0, dp(4));
+        box.addView(title);
+
+        TextView meta = new TextView(this);
+        meta.setText(SOURCES[sourceIdx].label + "   •   " + ch.category);
+        meta.setTextColor(TEXT_MUTED);
+        meta.setTextSize(13);
+        meta.setPadding(0, 0, 0, dp(16));
+        box.addView(meta);
+
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+
+        Button watchBtn = new Button(this);
+        watchBtn.setText("▶  Watch Live");
+        watchBtn.setAllCaps(false);
+        watchBtn.setTextSize(13);
+        watchBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        watchBtn.setTextColor(Color.BLACK);
+        watchBtn.setPadding(dp(18), dp(8), dp(18), dp(8));
+        GradientDrawable wb = new GradientDrawable();
+        wb.setColor(Color.WHITE);
+        wb.setCornerRadius(dp(4));
+        watchBtn.setBackground(wb);
+        watchBtn.setOnClickListener(v -> {
+            modalOverlay.setVisibility(View.GONE);
+            int idx = shownChannels.indexOf(ch);
+            if (idx < 0) idx = allChannels.indexOf(ch);
+            if (idx >= 0) {
+                if (!shownChannels.contains(ch)) {
+                    shownChannels.clear();
+                    shownChannels.addAll(allChannels);
+                    idx = shownChannels.indexOf(ch);
+                }
+                playChannelAt(idx);
+            }
+        });
+        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(38));
+        wLp.setMargins(0, 0, dp(10), 0);
+        actions.addView(watchBtn, wLp);
+
         boolean isFav = favorites.contains(ch.url);
-        items.add(new ModalItem(isFav ? "Remove from Favorites" : "Add to Favorites", () -> toggleFavorite(ch)));
-        items.add(new ModalItem("Hide Channel in " + activeProfile.label, () -> {
+        Button favBtn = makePillButton(isFav ? "✓ Favorited" : "+ Favorite", 13);
+        favBtn.setOnClickListener(v -> {
+            toggleFavorite(ch);
+            showChannelOverlay(ch);
+        });
+        LinearLayout.LayoutParams fLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(38));
+        fLp.setMargins(0, 0, dp(10), 0);
+        actions.addView(favBtn, fLp);
+
+        Button hideBtn = makePillButton("Hide", 13);
+        hideBtn.setOnClickListener(v -> {
+            modalOverlay.setVisibility(View.GONE);
             hiddenUrls.add(ch.url);
             prefs.edit().putStringSet("hidden_" + activeProfile.id, new HashSet<>(hiddenUrls)).apply();
             loadProfileChannels();
-        }));
-        showBrandedMenu(ch.name, items);
+        });
+        actions.addView(hideBtn, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(38)));
+        box.addView(actions);
+
+        List<Channel> similar = new ArrayList<>();
+        for (Channel c : allChannels) {
+            if (!c.url.equals(ch.url) && ch.category.equals(c.category)) {
+                similar.add(c);
+                if (similar.size() >= 4) break;
+            }
+        }
+        if (!similar.isEmpty()) {
+            TextView simHead = new TextView(this);
+            simHead.setText("Similar " + ch.category + " Channels");
+            simHead.setTextColor(TEXT_PRIMARY);
+            simHead.setTextSize(15);
+            simHead.setTypeface(Typeface.DEFAULT_BOLD);
+            simHead.setPadding(0, dp(18), 0, dp(8));
+            box.addView(simHead);
+
+            for (Channel sim : similar) {
+                Button simBtn = makePillButton(sim.name + (sim.quality.isEmpty() ? "" : "  (" + sim.quality + ")"), 13);
+                simBtn.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                simBtn.setOnClickListener(v -> showChannelOverlay(sim));
+                LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                sLp.setMargins(0, 0, 0, dp(6));
+                box.addView(simBtn, sLp);
+            }
+        }
+
+        Button closeBtn = makePillButton("Close", 13);
+        closeBtn.setOnClickListener(v -> modalOverlay.setVisibility(View.GONE));
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cLp.setMargins(0, dp(10), 0, 0);
+        box.addView(closeBtn, cLp);
+
+        sv.addView(box);
+        FrameLayout.LayoutParams boxLp = new FrameLayout.LayoutParams(
+                dp(isPhoneDevice ? 335 : 580), ViewGroup.LayoutParams.WRAP_CONTENT);
+        boxLp.gravity = Gravity.CENTER;
+        modalOverlay.addView(sv, boxLp);
+        modalOverlay.setVisibility(View.VISIBLE);
+        watchBtn.requestFocus();
     }
 
     private void showSourceOverlay() {
@@ -2395,8 +2532,10 @@ public class MainActivity extends Activity {
     }
 
     private Channel getFeaturedChannel() {
-        for (Channel ch : allChannels) {
-            if (favorites.contains(ch.url)) return ch;
+        for (String u : recentUrls) {
+            for (Channel ch : allChannels) {
+                if (u.equals(ch.url)) return ch;
+            }
         }
         return allChannels.isEmpty() ? null : allChannels.get(0);
     }
