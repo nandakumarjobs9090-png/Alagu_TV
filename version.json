@@ -1,6 +1,6 @@
 {
-  "versionCode": 24,
-  "versionName": "7.0",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v7.0.apk",
-  "notes": "v7.0: Complete Netflix-style Android TV & Mobile UI rebuild with full-bleed 16:9 logo cards."
+  "versionCode": 25,
+  "versionName": "8.0",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.0/Alagu-TV-v8.0.apk",
+  "notes": "v8.0: Full Kotlin + Jetpack Compose rebuild for Android TV, Tablet & Phone, Netflix-style A ribbon logo, Add Profile + PIN lock, Vertical Channel Grid, Top 10 Recently Watched, Send to TV (Wi-Fi NSD), and offline AudioTrack startup chime."
 }

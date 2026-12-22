@@ -12,6 +12,7 @@ import { ProfileGate } from "./components/ProfileGate";
 import { Navbar } from "./components/Navbar";
 import { HeroBillboard } from "./components/HeroBillboard";
 import { ChannelRow } from "./components/ChannelRow";
+import { ChannelGrid } from "./components/ChannelGrid";
 import { ChannelGuideModal } from "./components/ChannelGuideModal";
 import { FullscreenPlayer } from "./components/FullscreenPlayer";
 
@@ -151,24 +152,19 @@ export function App() {
     [channels, pinnedIds]
   );
 
-  const categoryRows = useMemo(() => {
-    const cats: Channel["category"][] = [
+  const gridCategories = useMemo(
+    () => [
+      "All Channels",
       "Entertainment",
       "News",
       "Sports",
       "Movies",
       "Music",
       "Kids",
-      "Religious",
-      "Other",
-    ];
-    return cats
-      .map((cat) => ({
-        title: cat,
-        items: channels.filter((c) => c.category === cat),
-      }))
-      .filter((r) => r.items.length > 0);
-  }, [channels]);
+      "Favorites",
+    ],
+    []
+  );
 
   const isFiltering =
     searchQuery.trim().length > 0 || activeCategory !== "All Channels";
@@ -230,66 +226,53 @@ export function App() {
                 </div>
               )}
 
-              {!loadingSource && isFiltering ? (
-                <ChannelRow
-                  title={`${activeCategory}${searchQuery ? ` · "${searchQuery}"` : ""} (${filteredChannels.length})`}
-                  channels={filteredChannels}
-                  favorites={favorites}
-                  pinnedIds={pinnedIds}
-                  onWatchLive={handleWatchChannel}
-                  onOpenGuide={(ch) => setGuideChannel(ch)}
-                  onToggleFavorite={toggleFavorite}
-                  onTogglePin={togglePin}
-                />
-              ) : (
-                !loadingSource && (
-                  <>
-                    {pinnedChannels.length > 0 && (
-                      <ChannelRow
-                        title="Pinned Channels"
-                        channels={pinnedChannels}
-                        favorites={favorites}
-                        pinnedIds={pinnedIds}
-                        onWatchLive={handleWatchChannel}
-                        onOpenGuide={(ch) => setGuideChannel(ch)}
-                        onToggleFavorite={toggleFavorite}
-                        onTogglePin={togglePin}
-                      />
-                    )}
+              {!loadingSource && (
+                <>
+                  {pinnedChannels.length > 0 && !isFiltering && (
+                    <ChannelRow
+                      title="Pinned Channels"
+                      channels={pinnedChannels}
+                      favorites={favorites}
+                      pinnedIds={pinnedIds}
+                      onWatchLive={handleWatchChannel}
+                      onOpenGuide={(ch) => setGuideChannel(ch)}
+                      onToggleFavorite={toggleFavorite}
+                      onTogglePin={togglePin}
+                    />
+                  )}
 
-                    {top10RecentOrFallback.length > 0 && (
-                      <ChannelRow
-                        title={
-                          recentChannels.length > 0
-                            ? "Top 10 Recently Watched Live Channels"
-                            : "Top 10 Live Channels"
-                        }
-                        channels={top10RecentOrFallback}
-                        variant="top10"
-                        favorites={favorites}
-                        pinnedIds={pinnedIds}
-                        onWatchLive={handleWatchChannel}
-                        onOpenGuide={(ch) => setGuideChannel(ch)}
-                        onToggleFavorite={toggleFavorite}
-                        onTogglePin={togglePin}
-                      />
-                    )}
+                  {!isFiltering && top10RecentOrFallback.length > 0 && (
+                    <ChannelRow
+                      title={
+                        recentChannels.length > 0
+                          ? "Top 10 Recently Watched Live Channels"
+                          : "Top 10 Live Channels"
+                      }
+                      channels={top10RecentOrFallback}
+                      variant="top10"
+                      favorites={favorites}
+                      pinnedIds={pinnedIds}
+                      onWatchLive={handleWatchChannel}
+                      onOpenGuide={(ch) => setGuideChannel(ch)}
+                      onToggleFavorite={toggleFavorite}
+                      onTogglePin={togglePin}
+                    />
+                  )}
 
-                    {categoryRows.map((row) => (
-                      <ChannelRow
-                        key={row.title}
-                        title={`${row.title} (${row.items.length})`}
-                        channels={row.items}
-                        favorites={favorites}
-                        pinnedIds={pinnedIds}
-                        onWatchLive={handleWatchChannel}
-                        onOpenGuide={(ch) => setGuideChannel(ch)}
-                        onToggleFavorite={toggleFavorite}
-                        onTogglePin={togglePin}
-                      />
-                    ))}
-                  </>
-                )
+                  <ChannelGrid
+                    title={`${activeCategory}${searchQuery ? ` · "${searchQuery}"` : ""} (${filteredChannels.length})`}
+                    categories={gridCategories}
+                    activeCategory={activeCategory}
+                    onSelectCategory={setActiveCategory}
+                    channels={filteredChannels}
+                    favorites={favorites}
+                    pinnedIds={pinnedIds}
+                    onWatchLive={handleWatchChannel}
+                    onOpenGuide={(ch) => setGuideChannel(ch)}
+                    onToggleFavorite={toggleFavorite}
+                    onTogglePin={togglePin}
+                  />
+                </>
               )}
             </div>
           </main>
@@ -309,11 +292,11 @@ export function App() {
                   GitHub
                 </a>
                 <a
-                  href="https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v7.0.apk"
+                  href="https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.0/Alagu-TV-v8.0.apk"
                   download
                   className="font-semibold text-[#E50914] hover:underline"
                 >
-                  Download Android APK (v7.0)
+                  Download Android APK (v8.0)
                 </a>
               </div>
             </div>

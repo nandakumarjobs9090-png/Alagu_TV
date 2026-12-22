@@ -1,43 +1,26 @@
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="512"
-    android:viewportHeight="512">
-    <path android:pathData="M116,0 L396,0 A116,116 0 0,1 512,116 L512,396 A116,116 0 0,1 396,512 L116,512 A116,116 0 0,1 0,396 L0,116 A116,116 0 0,1 116,0 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:startX="0" android:startY="0" android:endX="512" android:endY="512" android:type="linear">
-                <item android:color="#FF25233D" android:offset="0" />
-                <item android:color="#FF08080C" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path android:pathData="M116,0 L396,0 A116,116 0 0,1 512,116 L512,396 A116,116 0 0,1 396,512 L116,512 A116,116 0 0,1 0,396 L0,116 A116,116 0 0,1 116,0 Z"
-        android:strokeWidth="3"
-        android:strokeColor="#29FFFFFF" />
-    <group android:translateX="-22" android:translateY="22">
-        <path android:pathData="M218,150 L266,150 L344,362 L298,362 L242,202 L186,362 L140,362 Z M184,274 H300 V310 H184 Z">
-            <aapt:attr name="android:fillColor">
-                <gradient android:startX="140" android:startY="150" android:endX="344" android:endY="362" android:type="linear">
-                    <item android:color="#FFFFFFFF" android:offset="0" />
-                    <item android:color="#FFE9DCC0" android:offset="1" />
-                </gradient>
-            </aapt:attr>
-        </path>
-        <path
-            android:pathData="M376,112 A38,38 0 0,1 414,150"
-            android:strokeWidth="16"
-            android:strokeLineCap="round"
-            android:strokeColor="#FFE9B949" />
-        <path
-            android:pathData="M376,76 A74,74 0 0,1 450,150"
-            android:strokeWidth="16"
-            android:strokeAlpha="0.6"
-            android:strokeLineCap="round"
-            android:strokeColor="#FFE9B949" />
-        <path
-            android:pathData="M363,150 A13,13 0 1,0 389,150 A13,13 0 1,0 363,150 Z"
-            android:fillColor="#FFE9B949" />
-    </group>
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <!-- Pure black canvas -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M0,0h100v100h-100z" />
+    <!-- Left deeper crimson ribbon leg -->
+    <path
+        android:fillColor="#B20710"
+        android:pathData="M41,14 L55,14 L31,86 L17,86 Z" />
+    <!-- Crossbar -->
+    <path
+        android:fillColor="#B20710"
+        android:pathData="M33,57 L67,57 L70,69 L30,69 Z" />
+    <!-- Right bright Netflix-red overlapping ribbon leg -->
+    <path
+        android:fillColor="#E50914"
+        android:pathData="M44,14 L59,14 L83,86 L68,86 Z" />
+    <!-- Subtle apex fold shadow -->
+    <path
+        android:fillColor="#47000000"
+        android:pathData="M44,14 L51,14 L43,38 L38,32 Z" />
 </vector>

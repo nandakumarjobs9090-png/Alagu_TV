@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, Search, Tv, User, X } from "lucide-react";
+import { Download, KeyRound, Search, Tv, User, X } from "lucide-react";
+import { AlaguWordmark } from "./AlaguLogo";
 import {
   COUNTRY_SOURCES,
   LANGUAGE_SOURCES,
+  getProfilePin,
+  setProfilePin,
   type Channel,
   type HouseholdProfile,
 } from "../data/channels";
@@ -20,16 +23,7 @@ interface NavbarProps {
   onSwitchProfile: () => void;
 }
 
-const NAV_TABS = [
-  "All Channels",
-  "News",
-  "Sports",
-  "Entertainment",
-  "Movies",
-  "Music",
-  "Kids",
-  "Favorites",
-];
+const NAV_TABS = ["Home", "Live TV", "My List"] as const;
 
 export function Navbar({
   activeCategory,
@@ -45,6 +39,9 @@ export function Navbar({
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [pinModalOpen, setPinModalOpen] = useState(false);
+  const [newPinValue, setNewPinValue] = useState("");
+  const [pinSavedMsg, setPinSavedMsg] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -71,21 +68,27 @@ export function Navbar({
         <div className="flex min-w-0 flex-1 items-center gap-6 overflow-hidden">
           <button
             type="button"
-            onClick={() => onSelectCategory("All Channels")}
-            className="flex shrink-0 items-center gap-1.5 text-lg font-black tracking-[-0.03em] sm:text-xl"
+            onClick={() => onSelectCategory("Home")}
+            className="flex shrink-0 items-center text-base sm:text-lg"
           >
-            <span className="text-white">ALAGU</span>
-            <span className="text-[#E50914]">CLOUD TV</span>
+            <AlaguWordmark compact />
           </button>
 
           <nav className="no-scrollbar hidden items-center gap-5 overflow-x-auto lg:flex">
             {NAV_TABS.map((tab) => {
-              const active = activeCategory === tab;
+              const active =
+                (tab === "Home" && activeCategory === "All Channels") ||
+                (tab === "My List" && activeCategory === "Favorites") ||
+                (tab === "Live TV" && activeCategory !== "All Channels" && activeCategory !== "Favorites");
               return (
                 <button
                   key={tab}
                   type="button"
-                  onClick={() => onSelectCategory(tab)}
+                  onClick={() => {
+                    if (tab === "Home") onSelectCategory("All Channels");
+                    else if (tab === "My List") onSelectCategory("Favorites");
+                    else onSelectCategory("Entertainment");
+                  }}
                   className={`shrink-0 text-sm transition-colors ${
                     active
                       ? "font-bold text-white"
@@ -185,14 +188,27 @@ export function Navbar({
           </div>
 
           <a
-            href="https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v7.0.apk"
+            href="https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.0/Alagu-TV-v8.0.apk"
             download
-            title="Download Android TV & Mobile APK (v6.0)"
+            title="Download Android TV & Mobile APK (v8.0)"
             className="hidden items-center gap-1.5 rounded-[4px] bg-[#E50914] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#c80812] xl:inline-flex"
           >
             <Download className="h-3.5 w-3.5" />
-            APK v7.0
+            APK v8.0
           </a>
+
+          <button
+            type="button"
+            onClick={() => {
+              setNewPinValue(getProfilePin());
+              setPinSavedMsg("");
+              setPinModalOpen(true);
+            }}
+            title="Change Profile PIN"
+            className="flex h-8 w-8 items-center justify-center rounded-[4px] border border-white/20 bg-black/55 text-[#D2D2D2] transition hover:border-white hover:text-white"
+          >
+            <KeyRound className="h-3.5 w-3.5" />
+          </button>
 
           <button
             type="button"
@@ -206,15 +222,22 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Mobile horizontal category strip */}
-      <div className="no-scrollbar flex items-center gap-4 overflow-x-auto bg-[#141414]/95 px-4 py-2 lg:hidden">
+      {/* Mobile Netflix-style bottom-feel quick nav */}
+      <div className="no-scrollbar flex items-center gap-5 overflow-x-auto bg-[#141414]/95 px-4 py-2 lg:hidden">
         {NAV_TABS.map((tab) => {
-          const active = activeCategory === tab;
+          const active =
+            (tab === "Home" && activeCategory === "All Channels") ||
+            (tab === "My List" && activeCategory === "Favorites") ||
+            (tab === "Live TV" && activeCategory !== "All Channels" && activeCategory !== "Favorites");
           return (
             <button
               key={tab}
               type="button"
-              onClick={() => onSelectCategory(tab)}
+              onClick={() => {
+                if (tab === "Home") onSelectCategory("All Channels");
+                else if (tab === "My List") onSelectCategory("Favorites");
+                else onSelectCategory("Entertainment");
+              }}
               className={`shrink-0 text-xs ${
                 active ? "font-bold text-white" : "text-[#D2D2D2]"
               }`}
@@ -224,6 +247,58 @@ export function Navbar({
           );
         })}
       </div>
+
+      {pinModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (newPinValue.trim().length >= 4) {
+                setProfilePin(newPinValue.trim());
+                setPinSavedMsg("PIN updated");
+                window.setTimeout(() => setPinModalOpen(false), 700);
+              }
+            }}
+            className="w-full max-w-xs rounded-[4px] border border-white/20 bg-[#181818] p-5"
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white">Change Profile PIN</h3>
+              <button
+                type="button"
+                onClick={() => setPinModalOpen(false)}
+                className="text-[#808080] hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <input
+              type="password"
+              inputMode="numeric"
+              minLength={4}
+              maxLength={6}
+              value={newPinValue}
+              onChange={(e) => setNewPinValue(e.target.value)}
+              className="mb-3 w-full rounded-[4px] border border-white/25 bg-[#141414] px-3 py-2 text-center text-base font-bold tracking-[0.25em] text-white focus:border-white focus:outline-none"
+            />
+            {pinSavedMsg && <p className="mb-2 text-xs text-[#46D369]">{pinSavedMsg}</p>}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setPinModalOpen(false)}
+                className="rounded-[4px] border border-white/20 px-3 py-1.5 text-xs text-[#D2D2D2]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="rounded-[4px] bg-[#E50914] px-3.5 py-1.5 text-xs font-bold text-white"
+              >
+                Save PIN
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </header>
   );
 }

@@ -27,46 +27,89 @@ export interface Channel {
 export interface HouseholdProfile {
   id: string;
   name: string;
-  subtitle: string;
   avatarBg: string;
   initial: string;
   defaultCategory: string;
+  isKids?: boolean;
+  pinProtected?: boolean;
+  isCustom?: boolean;
 }
 
-export const HOUSEHOLD_PROFILES: HouseholdProfile[] = [
+export const DEFAULT_PROFILES: HouseholdProfile[] = [
   {
-    id: "living-room",
-    name: "Main Living Room",
-    subtitle: "All Live Channels",
+    id: "grandparents",
+    name: "Grandparents",
     avatarBg: "#E50914",
-    initial: "M",
+    initial: "G",
     defaultCategory: "All Channels",
-  },
-  {
-    id: "sports-hub",
-    name: "Sports Hub",
-    subtitle: "Live Arenas & Matches",
-    avatarBg: "#1D4ED8",
-    initial: "S",
-    defaultCategory: "Sports",
+    pinProtected: true,
   },
   {
     id: "kids",
     name: "Kids",
-    subtitle: "Cartoons & Science",
     avatarBg: "#46D369",
     initial: "K",
     defaultCategory: "Kids",
+    isKids: true,
+    pinProtected: true,
   },
   {
-    id: "global-news",
-    name: "Global News",
-    subtitle: "24/7 World Desks",
-    avatarBg: "#B45309",
-    initial: "G",
-    defaultCategory: "News",
+    id: "adults",
+    name: "Adults",
+    avatarBg: "#1D4ED8",
+    initial: "A",
+    defaultCategory: "All Channels",
+    pinProtected: false,
   },
 ];
+
+export const PROFILE_COLORS = [
+  "#E50914",
+  "#1D4ED8",
+  "#46D369",
+  "#B45309",
+  "#7C3AED",
+  "#0D9488",
+];
+
+export function loadProfiles(): HouseholdProfile[] {
+  try {
+    const raw = localStorage.getItem("alagu_custom_profiles");
+    const custom: HouseholdProfile[] = raw ? JSON.parse(raw) : [];
+    return [...DEFAULT_PROFILES, ...custom];
+  } catch {
+    return DEFAULT_PROFILES;
+  }
+}
+
+export function saveCustomProfiles(custom: HouseholdProfile[]): void {
+  localStorage.setItem("alagu_custom_profiles", JSON.stringify(custom));
+}
+
+export function getProfilePin(): string {
+  return localStorage.getItem("alagu_pin") || "1234";
+}
+
+export function setProfilePin(newPin: string): void {
+  localStorage.setItem("alagu_pin", newPin);
+}
+
+export function consumeDailyPinHint(): boolean {
+  const today = new Date().toISOString().slice(0, 10);
+  try {
+    const raw = localStorage.getItem("alagu_pin_hint_log");
+    const parsed = raw ? JSON.parse(raw) : { date: today, count: 0 };
+    const count = parsed.date === today ? Number(parsed.count || 0) : 0;
+    if (count >= 2) return false;
+    localStorage.setItem(
+      "alagu_pin_hint_log",
+      JSON.stringify({ date: today, count: count + 1 })
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export interface PlaylistSource {
   id: string;

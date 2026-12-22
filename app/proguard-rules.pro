@@ -1,0 +1,3 @@
+-keepattributes *Annotation*
+-dontwarn javax.annotation.**
+-keep class com.local.tamiltv.** { *; }
