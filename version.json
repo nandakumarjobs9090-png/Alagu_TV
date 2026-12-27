@@ -1,6 +1,6 @@
 {
-  "versionCode": 29,
-  "versionName": "8.4",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.4/Alagu-TV-v8.4.apk",
-  "notes": "v8.4: Restored Vijay Takkar & all channels (disabled aggressive auto-hide dead streams), fixed TV OTA update redirects & unknown-sources permission prompt, and added BackHandler for TV search."
+  "versionCode": 30,
+  "versionName": "8.5",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.5/Alagu-TV-v8.5.apk",
+  "notes": "v8.5: Manual-only updates from Settings -> Check for Updates with live MB download progress and status text."
 }

@@ -8,9 +8,9 @@
 
 <br/>
 
-[![Version](https://img.shields.io/badge/Version-8.4-E50914?style=for-the-badge&logo=android&logoColor=white)](https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.4/Alagu-TV-v8.4.apk)
+[![Version](https://img.shields.io/badge/Version-8.5-E50914?style=for-the-badge&logo=android&logoColor=white)](https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.5/Alagu-TV-v8.5.apk)
 [![Website](https://img.shields.io/badge/Website-Live%20on%20Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=000000)](https://na-ip-tv-app.web.app)
-[![Platform](https://img.shields.io/badge/Android-8.0%2B%20(TV%20%26%20Mobile)-141414?style=for-the-badge&logo=androidtv&logoColor=white)](https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.4/Alagu-TV-v8.4.apk)
+[![Platform](https://img.shields.io/badge/Android-8.0%2B%20(TV%20%26%20Mobile)-141414?style=for-the-badge&logo=androidtv&logoColor=white)](https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.5/Alagu-TV-v8.5.apk)
 [![Player](https://img.shields.io/badge/Player-Media3%20HLS%20%2B%20DASH-46D369?style=for-the-badge)](app/build.gradle.kts)
 [![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
 
@@ -26,8 +26,8 @@ One **universal APK (~4.3 MB)** built with **Kotlin + Jetpack Compose + Media3**
 
 | Platform | Direct Download | Highlights |
 |---|---|---|
-| **Android TV / Google TV** | [**Download Alagu-TV-v8.4.apk**](https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.4/Alagu-TV-v8.4.apk) | Left `NavigationRail`, D-Pad focus rings, `FLAG_KEEP_SCREEN_ON`, Auto-Update on launch |
-| **Android Phone & Tablet** | [**Download Alagu-TV-v8.4.apk**](https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.4/Alagu-TV-v8.4.apk) | Bottom `NavigationBar` (`Home`, `Live TV`, `My List`), PiP, Send to TV (Wi-Fi NSD) |
+| **Android TV / Google TV** | [**Download Alagu-TV-v8.5.apk**](https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.5/Alagu-TV-v8.5.apk) | Left `NavigationRail`, D-Pad focus rings, `FLAG_KEEP_SCREEN_ON`, In-App Check for Updates |
+| **Android Phone & Tablet** | [**Download Alagu-TV-v8.5.apk**](https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.5/Alagu-TV-v8.5.apk) | Bottom `NavigationBar` (`Home`, `Live TV`, `My List`), PiP, Send to TV (Wi-Fi NSD) |
 | **Android Auto (Car Audio)** | **Included in APK** | Audio-only `MediaLibraryService` for Favorites, News & Music |
 | **Web Browser Player** | [**Open na-ip-tv-app.web.app**](https://na-ip-tv-app.web.app) | React + `hls.js` browser player with matching Netflix-style dark UI |
 

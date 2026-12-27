@@ -149,12 +149,12 @@ export function ProfileGate({ onSelectProfile }: ProfileGateProps) {
 
       <div className="mt-14 flex flex-wrap items-center justify-center gap-4">
         <a
-          href="https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.4/Alagu-TV-v8.4.apk"
+          href="https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.5/Alagu-TV-v8.5.apk"
           download
           className="inline-flex items-center gap-2 rounded-[4px] border border-white/30 bg-[#181818] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-white transition hover:border-white hover:bg-[#222222]"
         >
           <Download className="h-4 w-4 text-[#E50914]" />
-          Download Android TV &amp; Mobile APK (v8.4)
+          Download Android TV &amp; Mobile APK (v8.5)
         </a>
       </div>
 

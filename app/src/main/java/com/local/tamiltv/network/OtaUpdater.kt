@@ -80,7 +80,11 @@ object OtaUpdater {
         throw IllegalStateException("Too many redirects")
     }
 
-    suspend fun downloadAndInstall(context: Context, apkUrl: String): UpdateInstallResult =
+    suspend fun downloadAndInstall(
+        context: Context,
+        apkUrl: String,
+        onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> }
+    ): UpdateInstallResult =
         withContext(Dispatchers.IO) {
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
@@ -108,9 +112,18 @@ object OtaUpdater {
                     return@withContext UpdateInstallResult.Failed("HTTP $code")
                 }
 
+                val totalBytes = conn.contentLengthLong
+                var downloaded = 0L
+                val buf = ByteArray(16 * 1024)
                 conn.inputStream.use { input ->
                     FileOutputStream(outFile).use { output ->
-                        input.copyTo(output)
+                        while (true) {
+                            val read = input.read(buf)
+                            if (read == -1) break
+                            output.write(buf, 0, read)
+                            downloaded += read
+                            onProgress(downloaded, totalBytes)
+                        }
                     }
                 }
                 conn.disconnect()

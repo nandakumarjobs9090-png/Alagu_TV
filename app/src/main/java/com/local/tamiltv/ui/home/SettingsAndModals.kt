@@ -197,6 +197,7 @@ fun SettingsScreen(
     settingsStore: SettingsStore,
     deadCount: Int,
     hiddenCount: Int,
+    updateStatusText: String?,
     onBack: () -> Unit,
     onResetDead: () -> Unit,
     onUnhideAll: () -> Unit,
@@ -354,7 +355,11 @@ fun SettingsScreen(
 
             item { SettingSection("App & Updates") }
             item {
-                SettingRow("Check for Updates", "Current version: v${BuildConfig.VERSION_NAME}", "Check") {
+                SettingRow(
+                    "Check for Updates",
+                    updateStatusText ?: "Current version: v${BuildConfig.VERSION_NAME}",
+                    "Check"
+                ) {
                     onCheckUpdates()
                 }
             }

@@ -79,6 +79,9 @@ class AlaguViewModel(application: Application) : AndroidViewModel(application) {
     private val _updateAvailable = MutableStateFlow<UpdateInfo?>(null)
     val updateAvailable: StateFlow<UpdateInfo?> = _updateAvailable
 
+    private val _updateStatusText = MutableStateFlow<String?>(null)
+    val updateStatusText: StateFlow<String?> = _updateStatusText
+
     val settings: StateFlow<AppSettings> = settingsStore.settingsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
 
@@ -168,14 +171,6 @@ class AlaguViewModel(application: Application) : AndroidViewModel(application) {
                 val all = profileDao.observeAll().first()
                 all.find { it.id == cfg.startupProfileId }?.let {
                     selectProfile(it)
-                }
-            }
-
-            // Auto-check & auto-download update on launch (especially for Android TV)
-            launch {
-                val info = OtaUpdater.checkForUpdate()
-                if (info != null) {
-                    installUpdate(info)
                 }
             }
 
@@ -362,10 +357,13 @@ class AlaguViewModel(application: Application) : AndroidViewModel(application) {
 
     fun checkUpdatesManual() {
         viewModelScope.launch {
+            _updateStatusText.value = "Checking for updates..."
             val info = OtaUpdater.checkForUpdate()
             if (info != null) {
+                _updateStatusText.value = "Update v${info.versionName} available"
                 _updateAvailable.value = info
             } else {
+                _updateStatusText.value = "Up to date (v${com.local.tamiltv.BuildConfig.VERSION_NAME})"
                 Toast.makeText(getApplication(), "You're on the latest v${com.local.tamiltv.BuildConfig.VERSION_NAME}", Toast.LENGTH_SHORT).show()
             }
         }
@@ -377,10 +375,23 @@ class AlaguViewModel(application: Application) : AndroidViewModel(application) {
 
     fun installUpdate(info: UpdateInfo) {
         viewModelScope.launch {
-            Toast.makeText(getApplication(), "Downloading v${info.versionName}...", Toast.LENGTH_SHORT).show()
-            when (val res = OtaUpdater.downloadAndInstall(getApplication(), info.apkUrl)) {
-                is UpdateInstallResult.LaunchedInstaller -> Unit
+            _updateAvailable.value = null
+            _updateStatusText.value = "Downloading v${info.versionName}..."
+            val res = OtaUpdater.downloadAndInstall(getApplication(), info.apkUrl) { done, total ->
+                val doneMb = String.format(java.util.Locale.US, "%.1f", done / (1024f * 1024f))
+                _updateStatusText.value = if (total > 0) {
+                    val totalMb = String.format(java.util.Locale.US, "%.1f", total / (1024f * 1024f))
+                    "Downloading v${info.versionName}: $doneMb / $totalMb MB"
+                } else {
+                    "Downloading v${info.versionName}: $doneMb MB"
+                }
+            }
+            when (res) {
+                is UpdateInstallResult.LaunchedInstaller -> {
+                    _updateStatusText.value = "Installer opened for v${info.versionName}"
+                }
                 is UpdateInstallResult.NeedsInstallPermission -> {
+                    _updateStatusText.value = "Allow 'Install unknown apps', then tap Check again"
                     Toast.makeText(
                         getApplication(),
                         "Enable 'Install unknown apps' for Alagu Cloud TV, then tap Check for Updates again",
@@ -388,10 +399,10 @@ class AlaguViewModel(application: Application) : AndroidViewModel(application) {
                     ).show()
                 }
                 is UpdateInstallResult.Failed -> {
+                    _updateStatusText.value = "Update failed: ${res.reason}"
                     Toast.makeText(getApplication(), "Update failed: ${res.reason}", Toast.LENGTH_LONG).show()
                 }
             }
-            _updateAvailable.value = null
         }
     }
 

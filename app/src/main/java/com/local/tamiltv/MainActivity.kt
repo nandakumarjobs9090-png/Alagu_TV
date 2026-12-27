@@ -88,6 +88,7 @@ class MainActivity : ComponentActivity() {
             val deadUrls by vm.deadUrls.collectAsState()
             val hiddenUrls by vm.hiddenUrls.collectAsState()
             val updateInfo by vm.updateAvailable.collectAsState()
+            val updateStatusText by vm.updateStatusText.collectAsState()
             val nsdDevices by vm.nsdManager.devices.collectAsState()
 
             val scope = rememberCoroutineScope()
@@ -147,6 +148,7 @@ class MainActivity : ComponentActivity() {
                             settingsStore = vm.settingsStore,
                             deadCount = deadUrls.size,
                             hiddenCount = hiddenUrls.size,
+                            updateStatusText = updateStatusText,
                             onBack = { vm.openSettings(false) },
                             onResetDead = { vm.resetDeadStreams() },
                             onUnhideAll = { vm.unhideAllChannels() },
