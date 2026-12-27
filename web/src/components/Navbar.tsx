@@ -188,13 +188,13 @@ export function Navbar({
           </div>
 
           <a
-            href="https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.2/Alagu-TV-v8.2.apk"
+            href="https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.3/Alagu-TV-v8.3.apk"
             download
-            title="Download Android TV & Mobile APK (v8.2)"
+            title="Download Android TV & Mobile APK (v8.3)"
             className="hidden items-center gap-1.5 rounded-[4px] bg-[#E50914] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#c80812] xl:inline-flex"
           >
             <Download className="h-3.5 w-3.5" />
-            APK v8.2
+            APK v8.3
           </a>
 
           <button

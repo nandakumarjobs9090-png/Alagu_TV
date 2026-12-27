@@ -166,13 +166,6 @@ export function ChannelRow({
                         {ch.category} · {ch.countryCode}
                       </div>
                     </div>
-
-                    <div className="absolute right-0 bottom-0 left-0 h-[3px] bg-white/20">
-                      <div
-                        className="h-full bg-[#E50914]"
-                        style={{ width: `${ch.programProgressPercent}%` }}
-                      />
-                    </div>
                   </div>
                 </motion.div>
               );
@@ -229,13 +222,6 @@ export function ChannelRow({
                       </span>
                     </div>
                   </div>
-                </div>
-
-                <div className="absolute right-0 bottom-0 left-0 h-[3px] bg-white/20">
-                  <div
-                    className="h-full bg-[#E50914]"
-                    style={{ width: `${ch.programProgressPercent}%` }}
-                  />
                 </div>
               </motion.div>
             );

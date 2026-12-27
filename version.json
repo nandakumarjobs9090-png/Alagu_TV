@@ -1,6 +1,6 @@
 {
-  "versionCode": 27,
-  "versionName": "8.2",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.2/Alagu-TV-v8.2.apk",
-  "notes": "v8.2: TV auto-update on launch, Home profile (no PIN, location-based language), Kids PIN only when exiting Kids, visible D-Pad focus in Settings, fixed Country/Language Down navigation, auto-focus last watched card, auto-skip dead streams on zap, and Search key support."
+  "versionCode": 28,
+  "versionName": "8.3",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.3/Alagu-TV-v8.3.apk",
+  "notes": "v8.3: Removed red progress bar from channel cards and fixed TV D-Pad focus inside the video player HUD and channel drawer."
 }

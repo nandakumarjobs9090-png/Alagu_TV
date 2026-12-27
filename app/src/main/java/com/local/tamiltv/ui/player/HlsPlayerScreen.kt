@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -42,7 +43,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,7 +58,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -98,8 +100,12 @@ fun HlsPlayerScreen(
 ) {
     val context = LocalContext.current
     val rootFocus = remember { FocusRequester() }
+    val hudDefaultFocus = remember { FocusRequester() }
+    val drawerDefaultFocus = remember { FocusRequester() }
+
     var hudVisible by remember { mutableStateOf(true) }
     var drawerOpen by remember { mutableStateOf(false) }
+    var hudActivityTick by remember { mutableIntStateOf(0) }
     var isPlaying by remember { mutableStateOf(true) }
     var isBuffering by remember { mutableStateOf(true) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
@@ -137,7 +143,7 @@ fun HlsPlayerScreen(
                 return@LaunchedEffect
             }
             val dataSourceFactory = DefaultHttpDataSource.Factory()
-                .setUserAgent("AlaguCloudTV/8.1")
+                .setUserAgent("AlaguCloudTV/8.3")
                 .setAllowCrossProtocolRedirects(true)
             val mediaItem = MediaItem.fromUri(url)
             when {
@@ -189,17 +195,20 @@ fun HlsPlayerScreen(
         }
     }
 
-    // Keep D-Pad focus on player root when HUD & Drawer are hidden
+    // Route D-Pad focus cleanly between Player Root, HUD Controls, and Quick Channel Drawer
     LaunchedEffect(hudVisible, drawerOpen) {
-        if (!hudVisible && !drawerOpen) {
-            runCatching { rootFocus.requestFocus() }
+        delay(60)
+        when {
+            drawerOpen -> runCatching { drawerDefaultFocus.requestFocus() }
+            hudVisible -> runCatching { hudDefaultFocus.requestFocus() }
+            else -> runCatching { rootFocus.requestFocus() }
         }
     }
 
-    // 3.5s auto-hide HUD
-    LaunchedEffect(hudVisible, drawerOpen, isPlaying) {
-        if (hudVisible && !drawerOpen && isPlaying) {
-            delay(3500)
+    // 4.5s auto-hide HUD, reset on any D-Pad activity
+    LaunchedEffect(hudVisible, drawerOpen, isPlaying, hudActivityTick, qualityMenuOpen) {
+        if (hudVisible && !drawerOpen && isPlaying && !qualityMenuOpen) {
+            delay(4500)
             hudVisible = false
         }
     }
@@ -223,9 +232,12 @@ fun HlsPlayerScreen(
             .focusable()
             .onPreviewKeyEvent { keyEvent ->
                 if (keyEvent.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                if (hudVisible) hudActivityTick++
+
                 when (keyEvent.nativeKeyEvent.keyCode) {
                     KeyEvent.KEYCODE_BACK -> {
                         when {
+                            qualityMenuOpen -> { qualityMenuOpen = false; true }
                             drawerOpen -> { drawerOpen = false; true }
                             hudVisible -> { hudVisible = false; true }
                             else -> { onClose(); true }
@@ -361,7 +373,7 @@ fun HlsPlayerScreen(
             }
         }
 
-        // Auto-hiding HUD
+        // Auto-hiding HUD with visible TV D-Pad focus rings
         AnimatedVisibility(
             visible = hudVisible,
             enter = fadeIn(),
@@ -381,10 +393,12 @@ fun HlsPlayerScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        IconButton(onClick = onClose) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
-                        }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        TvFocusIconButton(
+                            icon = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            onClick = onClose
+                        )
                         Column {
                             Text(
                                 text = "CH ${channel.channelNumber} • ${channel.name}",
@@ -402,16 +416,31 @@ fun HlsPlayerScreen(
                         }
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        IconButton(onClick = onOpenSendToTv) {
-                            Icon(Icons.Default.Share, contentDescription = "Send to TV", tint = Color.White)
-                        }
-                        IconButton(onClick = onEnterPip) {
-                            Icon(Icons.Default.Settings, contentDescription = "PiP", tint = Color.White)
-                        }
-                        IconButton(onClick = { drawerOpen = !drawerOpen }) {
-                            Icon(Icons.Default.Menu, contentDescription = "Channels", tint = Color.White)
-                        }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TvFocusIconButton(
+                            icon = Icons.Default.Share,
+                            contentDescription = "Send to TV",
+                            onClick = {
+                                hudActivityTick++
+                                onOpenSendToTv()
+                            }
+                        )
+                        TvFocusIconButton(
+                            icon = Icons.Default.Settings,
+                            contentDescription = "PiP",
+                            onClick = {
+                                hudActivityTick++
+                                onEnterPip()
+                            }
+                        )
+                        TvFocusIconButton(
+                            icon = Icons.Default.Menu,
+                            contentDescription = "Channels",
+                            onClick = {
+                                hudActivityTick++
+                                drawerOpen = !drawerOpen
+                            }
+                        )
                     }
                 }
 
@@ -420,55 +449,61 @@ fun HlsPlayerScreen(
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(4.dp))
-                        .background(Color(0xCC141414))
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .background(Color(0xD9141414))
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { zap(-1) }) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "CH-", tint = Color.White)
-                        }
-                        OutlinedButton(
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        TvFocusIconButton(
+                            icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = "CH-",
                             onClick = {
+                                hudActivityTick++
+                                zap(-1)
+                            }
+                        )
+                        TvFocusTextButton(
+                            text = if (isPlaying) "Pause" else "Play",
+                            modifier = Modifier.focusRequester(hudDefaultFocus),
+                            onClick = {
+                                hudActivityTick++
                                 if (exoPlayer.isPlaying) exoPlayer.pause() else exoPlayer.play()
-                            },
-                            shape = RoundedCornerShape(4.dp),
-                            border = BorderStroke(1.dp, AlaguColors.BorderSubtle),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                if (isPlaying) "Pause" else "Play",
-                                fontFamily = AlaguSans,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp,
-                                color = Color.White
-                            )
-                        }
-                        IconButton(onClick = { zap(1) }) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "CH+", tint = Color.White)
-                        }
+                            }
+                        )
+                        TvFocusIconButton(
+                            icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = "CH+",
+                            onClick = {
+                                hudActivityTick++
+                                zap(1)
+                            }
+                        )
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedButton(
-                            onClick = { aspectMode = (aspectMode + 1) % 3 },
-                            shape = RoundedCornerShape(4.dp),
-                            border = BorderStroke(1.dp, AlaguColors.BorderSubtle),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                        ) {
-                            Text(aspectLabel, fontFamily = AlaguSans, fontSize = 11.sp, color = Color.White)
-                        }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TvFocusTextButton(
+                            text = aspectLabel,
+                            onClick = {
+                                hudActivityTick++
+                                aspectMode = (aspectMode + 1) % 3
+                            }
+                        )
 
                         Box {
-                            OutlinedButton(
-                                onClick = { qualityMenuOpen = true },
-                                shape = RoundedCornerShape(4.dp),
-                                border = BorderStroke(1.dp, AlaguColors.BorderSubtle),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                            ) {
-                                Text(selectedQuality, fontFamily = AlaguSans, fontSize = 11.sp, color = Color.White)
-                            }
+                            TvFocusTextButton(
+                                text = selectedQuality,
+                                onClick = {
+                                    hudActivityTick++
+                                    qualityMenuOpen = true
+                                }
+                            )
                             DropdownMenu(
                                 expanded = qualityMenuOpen,
                                 onDismissRequest = { qualityMenuOpen = false },
@@ -494,14 +529,14 @@ fun HlsPlayerScreen(
             }
         }
 
-        // Slide-out Quick Channel Drawer
+        // Slide-out Quick Channel Drawer with visible D-Pad focus rings
         if (drawerOpen) {
             Column(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .width(290.dp)
                     .fillMaxHeight()
-                    .background(Color(0xF2141414))
+                    .background(Color(0xF5141414))
                     .padding(14.dp)
             ) {
                 Row(
@@ -510,19 +545,34 @@ fun HlsPlayerScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("Live Channels", fontFamily = AlaguSans, fontWeight = FontWeight.Bold, color = Color.White, fontSize = 16.sp)
-                    IconButton(onClick = { drawerOpen = false }) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.White)
-                    }
+                    TvFocusIconButton(
+                        icon = Icons.Default.Close,
+                        contentDescription = "Close",
+                        onClick = { drawerOpen = false }
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(channels, key = { it.id }) { ch ->
                         val active = ch.id == channel.id
+                        var focused by remember { mutableStateOf(false) }
+                        val mod = if (active) Modifier.focusRequester(drawerDefaultFocus) else Modifier
                         Row(
-                            modifier = Modifier
+                            modifier = mod
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(4.dp))
-                                .background(if (active) AlaguColors.Crimson else AlaguColors.SurfaceElevated)
+                                .background(
+                                    when {
+                                        active -> AlaguColors.Crimson
+                                        focused -> Color(0xFF2B2B2B)
+                                        else -> AlaguColors.SurfaceElevated
+                                    }
+                                )
+                                .border(
+                                    BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color.White else Color.Transparent),
+                                    RoundedCornerShape(4.dp)
+                                )
+                                .onFocusChanged { focused = it.isFocused }
                                 .clickable {
                                     drawerOpen = false
                                     onSelectChannel(ch)
@@ -545,5 +595,60 @@ fun HlsPlayerScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TvFocusIconButton(
+    icon: ImageVector,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(40.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .background(if (focused) Color(0xFF333333) else Color(0x88141414))
+            .border(
+                BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color.White else AlaguColors.BorderSubtle),
+                RoundedCornerShape(4.dp)
+            )
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(onClick = onClick)
+    ) {
+        Icon(icon, contentDescription = contentDescription, tint = Color.White, modifier = Modifier.size(20.dp))
+    }
+}
+
+@Composable
+private fun TvFocusTextButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .clip(RoundedCornerShape(4.dp))
+            .background(if (focused) Color.White else Color(0xAA181818))
+            .border(
+                BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color.White else AlaguColors.BorderSubtle),
+                RoundedCornerShape(4.dp)
+            )
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    ) {
+        Text(
+            text = text,
+            fontFamily = AlaguSans,
+            fontWeight = FontWeight.Bold,
+            fontSize = 12.sp,
+            color = if (focused) Color.Black else Color.White
+        )
     }
 }

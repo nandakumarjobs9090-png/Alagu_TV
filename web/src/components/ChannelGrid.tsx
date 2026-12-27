@@ -142,13 +142,6 @@ export function ChannelGrid({
                   <div className="truncate text-xs font-bold text-white sm:text-sm">{ch.name}</div>
                   <div className="truncate text-[11px] text-[#D2D2D2]">{ch.category}</div>
                 </div>
-
-                <div className="absolute right-0 bottom-0 left-0 h-[3px] bg-white/15">
-                  <div
-                    className="h-full bg-[#E50914]"
-                    style={{ width: `${ch.programProgressPercent}%` }}
-                  />
-                </div>
               </button>
             ))}
           </div>

@@ -47,19 +47,19 @@ jobs:
 
       - name: Copy Versioned APK
         run: |
-          cp app/build/outputs/apk/release/app-release.apk "${{ runner.temp }}/Alagu-TV-v8.2.apk"
+          cp app/build/outputs/apk/release/app-release.apk "${{ runner.temp }}/Alagu-TV-v8.3.apk"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Alagu-TV-v8.2
-          path: ${{ runner.temp }}/Alagu-TV-v8.2.apk
+          name: Alagu-TV-v8.3
+          path: ${{ runner.temp }}/Alagu-TV-v8.3.apk
 
       - name: Publish GitHub Release
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v8.2
-          name: Alagu Cloud TV v8.2
-          files: ${{ runner.temp }}/Alagu-TV-v8.2.apk
+          tag_name: v8.3
+          name: Alagu Cloud TV v8.3
+          files: ${{ runner.temp }}/Alagu-TV-v8.3.apk
           generate_release_notes: true

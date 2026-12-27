@@ -377,22 +377,6 @@ fun ChannelGridCard(
                 maxLines = 1
             )
         }
-
-        // 3px Crimson EPG progress bar
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth()
-                .height(3.dp)
-                .background(Color(0x28FFFFFF))
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(channel.programProgressPercent / 100f)
-                    .background(AlaguColors.Crimson)
-            )
-        }
     }
 }
 
