@@ -1,5 +1,6 @@
 package com.local.tamiltv.ui.home
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -110,6 +111,11 @@ fun AdaptiveHomeScreen(
 
     LaunchedEffect(searchTrigger) {
         if (searchTrigger > 0) searchOpen = true
+    }
+
+    BackHandler(enabled = searchOpen) {
+        searchOpen = false
+        onSearchChange("")
     }
 
     LaunchedEffect(isPlayerOpen) {

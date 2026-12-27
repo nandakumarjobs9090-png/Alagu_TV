@@ -1,26 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25233D"/><stop offset="1" stop-color="#08080C"/></linearGradient>
-    <radialGradient id="glow" cx=".85" cy=".95" r=".75"><stop offset="0" stop-color="#E9B949" stop-opacity=".55"/><stop offset=".6" stop-color="#E9B949" stop-opacity="0"/></radialGradient>
-    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9DCC0"/></linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE6A2"/><stop offset=".5" stop-color="#E9B949"/><stop offset="1" stop-color="#B8862B"/></linearGradient>
-  </defs>
-  <rect width="1200" height="380" rx="36" fill="#0B0B10"/>
-  <g transform="translate(70,60) scale(.5)">
-    <rect width="512" height="512" rx="116" fill="url(#bg)"/>
-    <rect width="512" height="512" rx="116" fill="url(#glow)"/>
-    <rect width="512" height="512" rx="116" fill="url(#glass)"/>
-    <rect x="1.5" y="1.5" width="509" height="509" rx="114.5" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="3"/>
-    <g transform="translate(-22,22)">
-      <path d="M218,150 L266,150 L344,362 L298,362 L242,202 L186,362 L140,362 Z M184,274 H300 V310 H184 Z" fill="url(#ag)" stroke="url(#ag)" stroke-width="6" stroke-linejoin="round"/>
-      <g fill="none" stroke="url(#gold)" stroke-width="16" stroke-linecap="round">
-        <path d="M376 112 A38 38 0 0 1 414 150"/>
-        <path d="M376 76 A74 74 0 0 1 450 150" opacity=".6"/>
-      </g>
-      <circle cx="376" cy="150" r="13" fill="url(#gold)"/>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160">
+  <rect width="640" height="160" rx="12" fill="#000000"/>
+  <!-- Crimson A Ribbon -->
+  <g transform="translate(36, 26)">
+    <rect width="108" height="108" rx="12" fill="#141414" stroke="#262626" stroke-width="2"/>
+    <polygon points="44,16 59,16 33,92 18,92" fill="#B20710"/>
+    <polygon points="36,61 72,61 75,74 33,74" fill="#B20710"/>
+    <polygon points="48,16 64,16 90,92 74,92" fill="#E50914"/>
   </g>
-  <text x="390" y="215" font-family="'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif" font-size="144" font-weight="600" letter-spacing="-4" fill="#F5F5F7">Alagu<tspan dx="24" font-weight="300" fill="url(#gold)">TV</tspan></text>
-  <text x="396" y="278" font-family="'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="500" letter-spacing="8" fill="#8E8E99">AL TV  ·  STREAM  WITHOUT  LIMITS</text>
+  <!-- Wordmark -->
+  <text x="172" y="88" font-family="Inter, Plus Jakarta Sans, Arial, sans-serif" font-weight="900" font-size="44" letter-spacing="-1.5" fill="#FFFFFF">ALAGU <tspan fill="#E50914">CLOUD TV</tspan></text>
+  <text x="174" y="122" font-family="Inter, Plus Jakarta Sans, Arial, sans-serif" font-weight="600" font-size="16" letter-spacing="2.5" fill="#808080">ANDROID TV  •  TABLET  •  MOBILE  •  WEB</text>
 </svg>

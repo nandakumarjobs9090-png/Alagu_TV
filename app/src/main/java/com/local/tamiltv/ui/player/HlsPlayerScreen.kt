@@ -96,7 +96,8 @@ fun HlsPlayerScreen(
     onSelectChannel: (Channel) -> Unit,
     onEnterPip: () -> Unit,
     onOpenSendToTv: () -> Unit,
-    onStreamFailed: (String) -> Unit
+    onStreamFailed: (String) -> Unit,
+    onStreamAlive: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     val rootFocus = remember { FocusRequester() }
@@ -175,6 +176,7 @@ fun HlsPlayerScreen(
 
             override fun onIsPlayingChanged(playing: Boolean) {
                 isPlaying = playing
+                if (playing) onStreamAlive(channel.streamUrl)
             }
 
             override fun onPlayerError(error: PlaybackException) {

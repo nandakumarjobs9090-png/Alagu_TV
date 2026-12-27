@@ -1,146 +1,83 @@
 <div align="center">
 
-<img src="docs/assets/alagu-tv-logo-dark.svg" alt="Alagu TV (AL TV) — Stream Without Limits" width="520">
+<img src="docs/assets/alagu-tv-logo-dark.svg" alt="Alagu Cloud TV (AL TV) — Live Global IPTV" width="560">
 
 <br/>
 
-<img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=20&duration=3000&pause=1000&color=E9B949&center=true&vCenter=true&width=640&lines=Standalone+Android+TV+%26+Mobile+IPTV+App;Built-in+Media3+ExoPlayer+%E2%80%A2+Zero+External+Players;Grandparents+%E2%80%A2+Kids+%E2%80%A2+Adults+Family+Profiles;100%25+Free+%E2%80%A2+No+Ads+%E2%80%A2+No+Tracking" alt="Animated Tagline" />
+<img src="https://readme-typing-svg.demolab.com?font=Plus+Jakarta+Sans&weight=700&size=20&duration=3000&pause=1000&color=E50914&center=true&vCenter=true&width=660&lines=Alagu+Cloud+TV+%E2%80%A2+Android+TV%2C+Tablet%2C+Mobile+%26+Web;Kotlin+%2B+Jetpack+Compose+%2B+Media3+(HLS+%26+MPEG-DASH);Home+%E2%80%A2+Kids+(Exit+PIN)+%E2%80%A2+Adults+%2B+Add+Profile;100%25+Free+%E2%80%A2+No+Ads+%E2%80%A2+No+Tracking" alt="Animated Tagline" />
 
 <br/>
 
-[![Version](https://img.shields.io/badge/Version-7.0-E9B949?style=for-the-badge&logo=android&logoColor=08080C)](releases/Alagu-TV-v7.0.apk)
-[![Website](https://img.shields.io/badge/Website-Live%20on%20Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=08080C)](https://na-ip-tv-app.web.app)
-[![Platform](https://img.shields.io/badge/Android-8.0%2B%20(TV%20%26%20Mobile)-25233D?style=for-the-badge&logo=androidtv&logoColor=white)](releases/Alagu-TV-v7.0.apk)
-[![Player](https://img.shields.io/badge/Player-Media3%20ExoPlayer-6366F1?style=for-the-badge)](app/build.gradle)
+[![Version](https://img.shields.io/badge/Version-8.4-E50914?style=for-the-badge&logo=android&logoColor=white)](https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.4/Alagu-TV-v8.4.apk)
+[![Website](https://img.shields.io/badge/Website-Live%20on%20Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=000000)](https://na-ip-tv-app.web.app)
+[![Platform](https://img.shields.io/badge/Android-8.0%2B%20(TV%20%26%20Mobile)-141414?style=for-the-badge&logo=androidtv&logoColor=white)](https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.4/Alagu-TV-v8.4.apk)
+[![Player](https://img.shields.io/badge/Player-Media3%20HLS%20%2B%20DASH-46D369?style=for-the-badge)](app/build.gradle.kts)
 [![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
-[![Privacy](https://img.shields.io/badge/Privacy-Zero%20Tracking-0EA5E9?style=for-the-badge)](PRIVACY.md)
 
 </div>
 
 ---
 
-## Download App (Android TV & Android Mobile)
+## Download App (Android TV, Tablet & Mobile)
 
-One **universal APK (~1.6 MB)** works on both **Android TV / Google TV / Fire TV** and **Android Phones / Tablets** (Android 8.0+, API 26+):
+One **universal APK (~4.3 MB)** built with **Kotlin + Jetpack Compose + Media3** runs natively on **Android TV / Google TV**, **Android Tablets**, and **Android Phones** (Android 8.0+, API 26+):
 
 <div align="center">
 
-| Platform | Direct Download | Notes |
+| Platform | Direct Download | Highlights |
 |---|---|---|
-| **Android TV / Google TV / Fire TV** | [**Download Alagu-TV-v7.0.apk**](https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v7.0.apk) | Left Navigation Rail, Mini-TV Corner Preview, Remote `CH+/CH-` & `0-9` Zapping |
-| **Android Mobile & Tablet** | [**Download Alagu-TV-v7.0.apk**](https://github.com/nandakumarjobs9090-png/Alagu_TV/raw/main/releases/Alagu-TV-v7.0.apk) | Frosted Bottom Bar, PiP, Pinch-to-Zoom, Swipe Brightness/Volume, Screen Lock |
-| **Android Auto (Car Audio)** | **Included in APK** | Audio-only `MediaLibraryService` for Favorites, News & Music with steering-wheel `Next/Prev` zapping |
-| **Web Landing & Browser Player** | [**Open na-ip-tv-app.web.app**](https://na-ip-tv-app.web.app) | Live browser streaming (`hls.js`), EPG preview & direct APK download ([`index.html`](index.html)) |
+| **Android TV / Google TV** | [**Download Alagu-TV-v8.4.apk**](https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.4/Alagu-TV-v8.4.apk) | Left `NavigationRail`, D-Pad focus rings, `FLAG_KEEP_SCREEN_ON`, Auto-Update on launch |
+| **Android Phone & Tablet** | [**Download Alagu-TV-v8.4.apk**](https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.4/Alagu-TV-v8.4.apk) | Bottom `NavigationBar` (`Home`, `Live TV`, `My List`), PiP, Send to TV (Wi-Fi NSD) |
+| **Android Auto (Car Audio)** | **Included in APK** | Audio-only `MediaLibraryService` for Favorites, News & Music |
+| **Web Browser Player** | [**Open na-ip-tv-app.web.app**](https://na-ip-tv-app.web.app) | React + `hls.js` browser player with matching Netflix-style dark UI |
 
 </div>
 
 ---
 
-## Live Screenshots & Animation
+## Live Screenshots & Animation (`v8.4`)
 
 <div align="center">
 
-<img src="docs/screenshots/alagu-tv-demo.gif" alt="Alagu TV (AL TV) Animated Walkthrough" width="760"/>
+<img src="docs/screenshots/alagu-tv-demo.gif" alt="Alagu Cloud TV v8.4 Animated Walkthrough" width="760"/>
 
 ### Android TV (`1920×1080`)
 
-| Intro Splash | Editorial Home | Channel Grid |
+| Brand Intro (`A` Ribbon) | TV Home & Vertical Grid | Media3 Player HUD |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/tv-1-intro.png" alt="Alagu TV Splash Intro" width="280"/> | <img src="docs/screenshots/tv-2-editorial.png" alt="Alagu TV Editorial Home" width="280"/> | <img src="docs/screenshots/tv-home.png" alt="Alagu TV Channel Grid" width="280"/> |
+| <img src="docs/screenshots/tv-1-intro.png" alt="Alagu Cloud TV Intro" width="280"/> | <img src="docs/screenshots/tv-2-home.png" alt="Alagu Cloud TV Home" width="280"/> | <img src="docs/screenshots/tv-3-player.png" alt="Alagu Cloud TV Player" width="280"/> |
 
-| Kids Profile | Kids PIN Lock |
+### Android Mobile (`Portrait`)
+
+| Profile Gate (`+ Add Profile`) | Mobile Home & Grid |
 | :---: | :---: |
-| <img src="docs/screenshots/tv-4-kids.png" alt="Alagu TV Kids Profile" width="420"/> | <img src="docs/screenshots/tv-5-pin.png" alt="Alagu TV PIN Lock" width="420"/> |
-
-### Android Mobile (`1080×2400`)
-
-| Intro Splash | Family Profiles | Editorial Home | Channel Grid | Settings |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/phone-1-intro.png" alt="Mobile Splash" width="160"/> | <img src="docs/screenshots/phone-profiles.png" alt="Mobile Profiles" width="160"/> | <img src="docs/screenshots/phone-editorial.png" alt="Mobile Editorial Home" width="160"/> | <img src="docs/screenshots/phone-home.png" alt="Mobile Channel Grid" width="160"/> | <img src="docs/screenshots/phone-settings.png" alt="Mobile Settings" width="160"/> |
+| <img src="docs/screenshots/phone-1-profiles.png" alt="Mobile Profiles" width="220"/> | <img src="docs/screenshots/phone-2-home.png" alt="Mobile Home" width="220"/> |
 
 </div>
 
 ---
 
-## Three Family Profiles
+## Household Profiles & Safety
 
-Every profile keeps its own **Favorites**, **Recently Watched**, **Hidden Channels**, **Last-Watched Channel**, **Text Size**, **Lock Mode**, and **Sleep / Watch Limit**:
-
-| Profile | Focus | Default Layout | Safety & Timers |
-| :--- | :--- | :--- | :--- |
-| **Grandparents** | Local language (`Tamil` via auto-location), News & Devotional | Extra-large text, 3-column grid, Gold accent (`#E9B949`) | Lock Mode **ON** (`PIN: 0000`) |
-| **Kids** | Combines **Kids**, **Family & Science**, and **Music** (Tamil + India + English) | Large cards, Green accent (`#22C55E`) | **60-min** watch timer + PIN required to exit Kids Mode |
-| **Adults** | **Entertainment**, **Movies**, **Sports**, **News**, **Music** (India & World) | 4-column grid, Indigo accent (`#6366F1`) | Full access to Search, Region & Settings |
-
----
-
-## How It Works
-
-```mermaid
-flowchart LR
-    A["App Launch"] --> B{"Startup Setting"}
-    B -->|"Ask Every Time"| C["Who is Watching?"]
-    B -->|"Default Profile"| D["Load Profile Rules"]
-    C --> D
-    D --> E["Fetch / Cache iptv-org M3U"]
-    E --> F["Adaptive UI: TV Rail / Mobile Bottom Bar"]
-    F --> G["Built-in Media3 ExoPlayer"]
-    G -->|"CH+/CH- or Touch"| G
-```
+| Profile | Access | PIN Rule |
+| :--- | :--- | :--- |
+| **Home** | Location-based Country / Language channels (`iptv-org`) | **No PIN** |
+| **Kids** | Kids, Music & family-safe channels | **No PIN to enter** — PIN required **only when exiting Kids** (default `1234`, changeable in Settings) |
+| **Adults** | Full live channel directory & Settings | **No PIN** |
+| **+ Add Profile** | Create custom profiles with custom name, color, Kids toggle & PIN lock | Configurable |
 
 ---
 
-## Key Features
+## Key Features (`v8.4`)
 
-- **Zero External Players Required:** Powered by **AndroidX Media3 ExoPlayer** (`1.4.1`) with HLS (`media3-exoplayer-hls`), buffering spinner, **Fit / Fill / Stretch** aspect modes, live resolution OSD, and automatic retry on brief stream drops.
-- **TV Remote Friendly:**
-  - `CH+ / CH-` or `Up / Down` to zap channels during playback; `Play/Pause` and `Mute` keys supported
-  - `OK` or `Left` to open the translucent **Mini Channel Guide** over video
-  - `Back` once during playback shrinks into **Mini-TV corner preview** while browsing
-  - `0–9` number keys to jump straight to any channel number
-  - Hold `OK` on any card to **Favorite** or **Hide** a channel
-- **Mobile Friendly:** Auto-rotates to landscape fullscreen with **Picture-in-Picture (`PiP`)**, **Pinch-to-Zoom**, **Swipe Brightness/Volume**, **Touch Screen Lock**, **Background Audio (`Bg: ON`)**, and **Audio/Subtitles** track selector.
-- **Android Auto Car Audio:** Built-in `MediaLibraryService` exposes **Favorites**, **News**, **Music & Radio**, **Recent**, and **All Channels** in audio-only mode with steering-wheel `Next / Prev` channel zapping.
-- **Smart Playlists & Backup:** **Auto-Location** (`ipapi.co` + `TimeZone`), **24-hour background playlist auto-sync**, **Auto-Hide Dead Streams**, **Custom M3U URL**, **Export / Import Backup** (`Alagu-TV-backup.json`), and **In-App Auto-Update** (`version.json`).
-- **Kids Safety:** Dedicated **Kids** profile with **Watch Timer** and **Kids Bedtime Lock** (`9 PM–7 AM` / `10 PM–6 AM`).
+- **Media3 ExoPlayer (HLS `.m3u8` + MPEG-DASH `.mpd`):** Plays both HLS and DASH channels (including `Vijay Takkar`) natively with `Fit / Zoom / Stretch` aspect modes, `Auto / 1080p / 720p / 480p` quality selector, Picture-in-Picture (`PiP`), and auto-skip dead streams on zap.
+- **TV Remote Ready:** Full D-Pad focus navigation across Home, Settings, Country/Language picker, and Player HUD (`Center OK`, `Up/Down` zap, `Right/Live TV` Quick Channel Drawer, `Search/Mic` key, `Back` preserves exact scroll & category position, `FLAG_KEEP_SCREEN_ON` prevents screensaver during playback).
+- **Offline-First & Audio Chime:** Bundled `Plus Jakarta Sans` & `Bebas Neue` fonts, Room + DataStore local persistence, and procedural `AudioTrack` PCM startup chime.
+- **Send to TV (Wi-Fi NSD) & Auto-Update:** Discover Alagu Cloud TV on your local Wi-Fi from your phone to cast streams/M3U playlists, plus automatic OTA update checks on launch (`version.json`).
 
 ---
 
-## Channel Sources & Credits
+## Channel Sources & Disclaimer
 
-All free-to-air live TV playlists and channel metadata are sourced from the open-source **`iptv-org`** ecosystem:
-- **[iptv-org/awesome-iptv](https://github.com/iptv-org/awesome-iptv)** — curated IPTV resources & tools
-- **[iptv-org/iptv](https://github.com/iptv-org/iptv)** — publicly available M3U playlists by language and country
-
-> **Disclaimer:** `Alagu TV` (`AL TV`) does not host, upload, or broadcast any video streams. It only plays publicly available free-to-air links indexed by `iptv-org`. Paid/DRM-protected commercial channels are not included.
-
----
-
-## Build From Source
-
-### Requirements
-- **JDK 17**
-- **Android SDK** (`compileSdk 34`, `minSdk 26`, `targetSdk 34`)
-
-```powershell
-# Build Release APK
-.\gradlew.bat assembleRelease
-
-# Install via ADB (Wi-Fi or USB)
-adb install -r app/build/outputs/apk/release/app-release.apk
-```
-
----
-
-## Disclaimer & Stream Sources
-
-> [!IMPORTANT]
-> - This app is a simple **M3U / M3U8 streaming player**.
-> - It **does not host or provide any media content**.
-> - All streams come from **third-party sources**.
-> - The developer is **not responsible** for the legality or availability of external content.
-
-- **Default Free-to-Air Sources:** **[iptv-org/iptv](https://github.com/iptv-org/iptv)** & **[iptv-org/awesome-iptv](https://github.com/iptv-org/awesome-iptv)**
-- **Full Legal Notice:** Read [DISCLAIMER.md](DISCLAIMER.md) (User Responsibility, Trademarks, No Warranty, DMCA)
-- **Privacy Policy:** Read [PRIVACY.md](PRIVACY.md) — **zero ads, zero tracking, zero accounts**, all preferences stay locally on your device.
-- **License:** Released under the [MIT License](LICENSE).
+All free-to-air live TV playlists are sourced from **[iptv-org/iptv](https://github.com/iptv-org/iptv)**.
+`Alagu Cloud TV` (`AL TV`) does not host, upload, or broadcast any media streams.

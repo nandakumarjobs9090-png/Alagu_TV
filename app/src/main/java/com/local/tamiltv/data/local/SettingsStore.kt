@@ -22,7 +22,7 @@ data class AppSettings(
     val tvGridCols: Int = 4,
     val skipIntro: Boolean = false,
     val hideGeo: Boolean = true,
-    val autoHideDead: Boolean = true,
+    val autoHideDead: Boolean = false,
     val startupProfileId: String = "ask",
     val sleepMinutes: Int = 0,
     val kidsBedtimeMode: Int = 0,
@@ -64,7 +64,7 @@ class SettingsStore(private val context: Context) {
             tvGridCols = p[Keys.TV_COLS] ?: 4,
             skipIntro = p[Keys.SKIP_INTRO] ?: false,
             hideGeo = p[Keys.HIDE_GEO] ?: true,
-            autoHideDead = p[Keys.AUTO_HIDE_DEAD] ?: true,
+            autoHideDead = p[Keys.AUTO_HIDE_DEAD] ?: false,
             startupProfileId = p[Keys.STARTUP_PROFILE] ?: "ask",
             sleepMinutes = p[Keys.SLEEP_MIN] ?: 0,
             kidsBedtimeMode = p[Keys.KIDS_BEDTIME] ?: 0,
@@ -89,7 +89,15 @@ class SettingsStore(private val context: Context) {
     }
     suspend fun toggleSkipIntro() = context.dataStore.edit { it[Keys.SKIP_INTRO] = !(it[Keys.SKIP_INTRO] ?: false) }
     suspend fun toggleHideGeo() = context.dataStore.edit { it[Keys.HIDE_GEO] = !(it[Keys.HIDE_GEO] ?: true) }
-    suspend fun toggleAutoHideDead() = context.dataStore.edit { it[Keys.AUTO_HIDE_DEAD] = !(it[Keys.AUTO_HIDE_DEAD] ?: true) }
+    suspend fun toggleAutoHideDead() = context.dataStore.edit { it[Keys.AUTO_HIDE_DEAD] = !(it[Keys.AUTO_HIDE_DEAD] ?: false) }
+
+    suspend fun consumeLegacyDeadCleanupV84(): Boolean {
+        val key = booleanPreferencesKey("cleared_legacy_dead_v84")
+        val done = context.dataStore.data.first()[key] ?: false
+        if (done) return false
+        context.dataStore.edit { it[key] = true }
+        return true
+    }
     suspend fun updateStartupProfile(id: String) = context.dataStore.edit { it[Keys.STARTUP_PROFILE] = id }
     suspend fun cycleSleepMinutes() = context.dataStore.edit {
         val cur = it[Keys.SLEEP_MIN] ?: 0

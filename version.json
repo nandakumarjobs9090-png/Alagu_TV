@@ -1,6 +1,6 @@
 {
-  "versionCode": 28,
-  "versionName": "8.3",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.3/Alagu-TV-v8.3.apk",
-  "notes": "v8.3: Removed red progress bar from channel cards and fixed TV D-Pad focus inside the video player HUD and channel drawer."
+  "versionCode": 29,
+  "versionName": "8.4",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.4/Alagu-TV-v8.4.apk",
+  "notes": "v8.4: Restored Vijay Takkar & all channels (disabled aggressive auto-hide dead streams), fixed TV OTA update redirects & unknown-sources permission prompt, and added BackHandler for TV search."
 }

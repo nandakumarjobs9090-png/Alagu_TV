@@ -203,7 +203,8 @@ class MainActivity : ComponentActivity() {
                                         vm.nsdManager.startDiscovery()
                                         sendToTvOpen = true
                                     },
-                                    onStreamFailed = { vm.markDead(it) }
+                                    onStreamFailed = { vm.markDead(it) },
+                                    onStreamAlive = { vm.markAlive(it) }
                                 )
                             }
                         }

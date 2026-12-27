@@ -20,6 +20,7 @@ import com.local.tamiltv.data.local.RecentWatchEntity
 import com.local.tamiltv.data.local.SettingsStore
 import com.local.tamiltv.network.OtaUpdater
 import com.local.tamiltv.network.UpdateInfo
+import com.local.tamiltv.network.UpdateInstallResult
 import com.local.tamiltv.network.nsd.DiscoveredTvDevice
 import com.local.tamiltv.network.nsd.SendToTvManager
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -144,6 +145,9 @@ class AlaguViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch {
+            if (settingsStore.consumeLegacyDeadCleanupV84()) {
+                libraryDao.clearDead()
+            }
             seedDefaultProfiles()
             val cfg = settingsStore.settingsFlow.first()
             if (cfg.skipIntro) _introDone.value = true
@@ -334,6 +338,10 @@ class AlaguViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { libraryDao.markDead(DeadUrlEntity(url)) }
     }
 
+    fun markAlive(url: String) {
+        viewModelScope.launch { libraryDao.unmarkDead(url) }
+    }
+
     fun resetDeadStreams() {
         viewModelScope.launch {
             libraryDao.clearDead()
@@ -370,7 +378,19 @@ class AlaguViewModel(application: Application) : AndroidViewModel(application) {
     fun installUpdate(info: UpdateInfo) {
         viewModelScope.launch {
             Toast.makeText(getApplication(), "Downloading v${info.versionName}...", Toast.LENGTH_SHORT).show()
-            OtaUpdater.downloadAndInstall(getApplication(), info.apkUrl)
+            when (val res = OtaUpdater.downloadAndInstall(getApplication(), info.apkUrl)) {
+                is UpdateInstallResult.LaunchedInstaller -> Unit
+                is UpdateInstallResult.NeedsInstallPermission -> {
+                    Toast.makeText(
+                        getApplication(),
+                        "Enable 'Install unknown apps' for Alagu Cloud TV, then tap Check for Updates again",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+                is UpdateInstallResult.Failed -> {
+                    Toast.makeText(getApplication(), "Update failed: ${res.reason}", Toast.LENGTH_LONG).show()
+                }
+            }
             _updateAvailable.value = null
         }
     }

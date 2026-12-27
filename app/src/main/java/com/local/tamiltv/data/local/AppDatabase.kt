@@ -92,6 +92,9 @@ interface UserLibraryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun markDead(item: DeadUrlEntity)
 
+    @Query("DELETE FROM dead_urls WHERE streamUrl = :url")
+    suspend fun unmarkDead(url: String)
+
     @Query("DELETE FROM dead_urls")
     suspend fun clearDead()
 

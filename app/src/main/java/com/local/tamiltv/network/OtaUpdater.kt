@@ -2,6 +2,9 @@ package com.local.tamiltv.network
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.local.tamiltv.BuildConfig
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +22,12 @@ data class UpdateInfo(
     val notes: String
 )
 
+sealed class UpdateInstallResult {
+    data object LaunchedInstaller : UpdateInstallResult()
+    data object NeedsInstallPermission : UpdateInstallResult()
+    data class Failed(val reason: String) : UpdateInstallResult()
+}
+
 object OtaUpdater {
     private const val VERSION_JSON_URL =
         "https://raw.githubusercontent.com/nandakumarjobs9090-png/Alagu_TV/main/version.json"
@@ -28,6 +37,7 @@ object OtaUpdater {
             val conn = (URL(VERSION_JSON_URL).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 7000
                 readTimeout = 7000
+                instanceFollowRedirects = true
             }
             val body = conn.inputStream.bufferedReader().readText()
             conn.disconnect()
@@ -48,14 +58,56 @@ object OtaUpdater {
         }
     }
 
-    suspend fun downloadAndInstall(context: Context, apkUrl: String): Boolean =
+    private fun openWithRedirects(initialUrl: String): HttpURLConnection {
+        var currentUrl = initialUrl
+        repeat(6) {
+            val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 15000
+                readTimeout = 45000
+                instanceFollowRedirects = false
+                setRequestProperty("User-Agent", "AlaguCloudTV/${BuildConfig.VERSION_NAME}")
+            }
+            val code = conn.responseCode
+            if (code in 300..399) {
+                val loc = conn.getHeaderField("Location")
+                conn.disconnect()
+                if (loc.isNullOrBlank()) throw IllegalStateException("Redirect without Location")
+                currentUrl = URL(URL(currentUrl), loc).toString()
+            } else {
+                return conn
+            }
+        }
+        throw IllegalStateException("Too many redirects")
+    }
+
+    suspend fun downloadAndInstall(context: Context, apkUrl: String): UpdateInstallResult =
         withContext(Dispatchers.IO) {
             try {
-                val outFile = File(context.cacheDir, "Alagu-TV-update.apk")
-                val conn = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 15000
-                    readTimeout = 30000
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                    !context.packageManager.canRequestPackageInstalls()
+                ) {
+                    val permIntent = Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:${context.packageName}")
+                    ).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    withContext(Dispatchers.Main) {
+                        context.startActivity(permIntent)
+                    }
+                    return@withContext UpdateInstallResult.NeedsInstallPermission
                 }
+
+                val outFile = File(context.cacheDir, "Alagu-TV-update.apk")
+                if (outFile.exists()) outFile.delete()
+
+                val conn = openWithRedirects(apkUrl)
+                if (conn.responseCode !in 200..299) {
+                    val code = conn.responseCode
+                    conn.disconnect()
+                    return@withContext UpdateInstallResult.Failed("HTTP $code")
+                }
+
                 conn.inputStream.use { input ->
                     FileOutputStream(outFile).use { output ->
                         input.copyTo(output)
@@ -63,21 +115,25 @@ object OtaUpdater {
                 }
                 conn.disconnect()
 
+                if (!outFile.exists() || outFile.length() < 500_000L) {
+                    return@withContext UpdateInstallResult.Failed("Incomplete APK download")
+                }
+
                 val uri = FileProvider.getUriForFile(
                     context,
                     "${context.packageName}.fileprovider",
                     outFile
                 )
-                val intent = Intent(Intent.ACTION_VIEW).apply {
+                val installIntent = Intent(Intent.ACTION_VIEW).apply {
                     setDataAndType(uri, "application/vnd.android.package-archive")
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 withContext(Dispatchers.Main) {
-                    context.startActivity(intent)
+                    context.startActivity(installIntent)
                 }
-                true
-            } catch (_: Exception) {
-                false
+                UpdateInstallResult.LaunchedInstaller
+            } catch (e: Exception) {
+                UpdateInstallResult.Failed(e.message ?: "Download error")
             }
         }
 }
