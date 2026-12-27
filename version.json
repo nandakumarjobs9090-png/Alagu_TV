@@ -1,6 +1,6 @@
 {
-  "versionCode": 26,
-  "versionName": "8.1",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.1/Alagu-TV-v8.1.apk",
-  "notes": "v8.1: Fixed TV screensaver during playback, preserved category/scroll position on Back, added AKIVA TV D-Pad remote controls, and added MPEG-DASH (.mpd) support for Vijay Takkar and other DASH channels."
+  "versionCode": 27,
+  "versionName": "8.2",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.2/Alagu-TV-v8.2.apk",
+  "notes": "v8.2: TV auto-update on launch, Home profile (no PIN, location-based language), Kids PIN only when exiting Kids, visible D-Pad focus in Settings, fixed Country/Language Down navigation, auto-focus last watched card, auto-skip dead streams on zap, and Search key support."
 }

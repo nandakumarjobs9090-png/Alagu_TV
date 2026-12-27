@@ -28,7 +28,8 @@ data class AppSettings(
     val kidsBedtimeMode: Int = 0,
     val aspectMode: Int = 0, // 0=Fit, 1=Zoom, 2=Stretch
     val autoPip: Boolean = true,
-    val nsdEnabled: Boolean = true
+    val nsdEnabled: Boolean = true,
+    val autoPlayLastChannel: Boolean = false
 )
 
 class SettingsStore(private val context: Context) {
@@ -48,6 +49,7 @@ class SettingsStore(private val context: Context) {
         val ASPECT_MODE = intPreferencesKey("aspect_mode")
         val AUTO_PIP = booleanPreferencesKey("auto_pip")
         val NSD_ENABLED = booleanPreferencesKey("nsd_enabled")
+        val AUTO_PLAY_LAST = booleanPreferencesKey("auto_play_last")
         val HINT_DATE = stringPreferencesKey("pin_hint_date")
         val HINT_COUNT = intPreferencesKey("pin_hint_count")
     }
@@ -68,7 +70,8 @@ class SettingsStore(private val context: Context) {
             kidsBedtimeMode = p[Keys.KIDS_BEDTIME] ?: 0,
             aspectMode = p[Keys.ASPECT_MODE] ?: 0,
             autoPip = p[Keys.AUTO_PIP] ?: true,
-            nsdEnabled = p[Keys.NSD_ENABLED] ?: true
+            nsdEnabled = p[Keys.NSD_ENABLED] ?: true,
+            autoPlayLastChannel = p[Keys.AUTO_PLAY_LAST] ?: false
         )
     }
 
@@ -100,6 +103,7 @@ class SettingsStore(private val context: Context) {
     }
     suspend fun toggleAutoPip() = context.dataStore.edit { it[Keys.AUTO_PIP] = !(it[Keys.AUTO_PIP] ?: true) }
     suspend fun toggleNsd() = context.dataStore.edit { it[Keys.NSD_ENABLED] = !(it[Keys.NSD_ENABLED] ?: true) }
+    suspend fun toggleAutoPlayLast() = context.dataStore.edit { it[Keys.AUTO_PLAY_LAST] = !(it[Keys.AUTO_PLAY_LAST] ?: false) }
 
     suspend fun consumeDailyPinHint(): Boolean {
         val today = LocalDate.now().toString()

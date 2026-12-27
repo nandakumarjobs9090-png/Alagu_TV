@@ -13,11 +13,16 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
@@ -27,10 +32,16 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import com.local.tamiltv.theme.AlaguColors
 import com.local.tamiltv.theme.AlaguSans
 import com.local.tamiltv.theme.AlaguTheme
@@ -70,6 +81,8 @@ class MainActivity : ComponentActivity() {
             val isLoading by vm.isLoading.collectAsState()
             val loadError by vm.loadError.collectAsState()
             val playingChannel by vm.playingChannel.collectAsState()
+            val lastWatchedChannelId by vm.lastWatchedChannelId.collectAsState()
+            val searchTrigger by vm.searchTrigger.collectAsState()
             val guideChannel by vm.guideChannel.collectAsState()
             val settingsOpen by vm.settingsOpen.collectAsState()
             val deadUrls by vm.deadUrls.collectAsState()
@@ -77,8 +90,24 @@ class MainActivity : ComponentActivity() {
             val updateInfo by vm.updateAvailable.collectAsState()
             val nsdDevices by vm.nsdManager.devices.collectAsState()
 
+            val scope = rememberCoroutineScope()
             var sourcePickerOpen by remember { mutableStateOf(false) }
             var sendToTvOpen by remember { mutableStateOf(false) }
+            var kidsExitPinOpen by remember { mutableStateOf(false) }
+            var kidsExitPinInput by remember { mutableStateOf("") }
+            var kidsExitPinError by remember { mutableStateOf("") }
+            var kidsExitPinHint by remember { mutableStateOf(false) }
+
+            fun requestProfileSwitch() {
+                if (activeProfile?.isKids == true) {
+                    kidsExitPinInput = ""
+                    kidsExitPinError = ""
+                    kidsExitPinOpen = true
+                    scope.launch { kidsExitPinHint = vm.settingsStore.consumeDailyPinHint() }
+                } else {
+                    vm.switchProfile()
+                }
+            }
 
             DisposableEffect(playingChannel != null) {
                 if (playingChannel != null) {
@@ -123,7 +152,7 @@ class MainActivity : ComponentActivity() {
                             onUnhideAll = { vm.unhideAllChannels() },
                             onSaveCustomM3u = { vm.saveCustomM3u(it) },
                             onCheckUpdates = { vm.checkUpdatesManual() },
-                            onSwitchProfile = { vm.switchProfile() }
+                            onSwitchProfile = { requestProfileSwitch() }
                         )
                     }
 
@@ -143,6 +172,9 @@ class MainActivity : ComponentActivity() {
                                 settings = settings,
                                 isLoading = isLoading,
                                 loadError = loadError,
+                                lastWatchedChannelId = lastWatchedChannelId,
+                                isPlayerOpen = playingChannel != null,
+                                searchTrigger = searchTrigger,
                                 onSelectTab = { vm.setTab(it) },
                                 onSelectCategory = { vm.setCategory(it) },
                                 onSearchChange = { vm.setSearchQuery(it) },
@@ -154,7 +186,7 @@ class MainActivity : ComponentActivity() {
                                     sendToTvOpen = true
                                 },
                                 onOpenSettings = { vm.openSettings(true) },
-                                onSwitchProfile = { vm.switchProfile() }
+                                onSwitchProfile = { requestProfileSwitch() }
                             )
 
                             playingChannel?.let { currentPlaying ->
@@ -163,6 +195,7 @@ class MainActivity : ComponentActivity() {
                                     channel = currentPlaying,
                                     channels = channels,
                                     initialAspectMode = settings.aspectMode,
+                                    autoSkipDeadOnZap = settings.autoHideDead,
                                     onClose = { vm.closePlayer() },
                                     onSelectChannel = { vm.playChannel(it) },
                                     onEnterPip = { enterPipIfPossible() },
@@ -219,6 +252,51 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
+                if (kidsExitPinOpen) {
+                    AlertDialog(
+                        onDismissRequest = { kidsExitPinOpen = false },
+                        containerColor = AlaguColors.SurfaceElevated,
+                        title = {
+                            Text("Enter PIN to Exit Kids", color = Color.White, fontFamily = AlaguSans, fontWeight = FontWeight.Bold)
+                        },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedTextField(
+                                    value = kidsExitPinInput,
+                                    onValueChange = { if (it.length <= 6) kidsExitPinInput = it },
+                                    singleLine = true,
+                                    visualTransformation = PasswordVisualTransformation(),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                                    placeholder = { Text("PIN", color = AlaguColors.TextMuted) },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                if (kidsExitPinError.isNotEmpty()) {
+                                    Text(kidsExitPinError, color = AlaguColors.Crimson, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                } else if (kidsExitPinHint) {
+                                    Text("Default PIN: 1234", color = AlaguColors.TextMuted, fontSize = 12.sp)
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            Button(
+                                onClick = {
+                                    if (kidsExitPinInput == settings.pin) {
+                                        kidsExitPinOpen = false
+                                        vm.switchProfile()
+                                    } else {
+                                        kidsExitPinError = "Incorrect PIN"
+                                        kidsExitPinInput = ""
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = AlaguColors.Crimson)
+                            ) { Text("Unlock") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { kidsExitPinOpen = false }) { Text("Cancel", color = AlaguColors.TextSecondary) }
+                        }
+                    )
+                }
+
                 updateInfo?.let { info ->
                     AlertDialog(
                         onDismissRequest = { vm.dismissUpdate() },
@@ -259,6 +337,10 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_SEARCH || keyCode == KeyEvent.KEYCODE_ASSIST) {
+            vm.triggerSearch()
+            return true
+        }
         val current = vm.playingChannel.value
         val list = vm.visibleChannels.value
         if (current != null && list.isNotEmpty()) {

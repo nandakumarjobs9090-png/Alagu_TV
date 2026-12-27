@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import {
   ALL_PLAYLIST_SOURCES,
+  consumeDailyPinHint,
   detectInitialSourceId,
   fetchM3uAsChannels,
+  getProfilePin,
   type Channel,
   type HouseholdProfile,
 } from "./data/channels";
@@ -49,6 +51,21 @@ export function App() {
 
   const [guideChannel, setGuideChannel] = useState<Channel | null>(null);
   const [playingChannel, setPlayingChannel] = useState<Channel | null>(null);
+  const [kidsExitOpen, setKidsExitOpen] = useState(false);
+  const [kidsPinInput, setKidsPinInput] = useState("");
+  const [kidsPinError, setKidsPinError] = useState("");
+  const [kidsPinHint, setKidsPinHint] = useState(false);
+
+  const handleRequestSwitchProfile = () => {
+    if (profile?.isKids) {
+      setKidsPinInput("");
+      setKidsPinError("");
+      setKidsPinHint(consumeDailyPinHint());
+      setKidsExitOpen(true);
+    } else {
+      setProfile(null);
+    }
+  };
 
   const loadSource = async (sourceId: string) => {
     const src =
@@ -194,7 +211,7 @@ export function App() {
             activeSourceId={activeSourceId}
             onSelectSource={loadSource}
             profile={profile}
-            onSwitchProfile={() => setProfile(null)}
+            onSwitchProfile={handleRequestSwitchProfile}
           />
 
           <main className="pb-16">
@@ -292,11 +309,11 @@ export function App() {
                   GitHub
                 </a>
                 <a
-                  href="https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.0/Alagu-TV-v8.0.apk"
+                  href="https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.2/Alagu-TV-v8.2.apk"
                   download
                   className="font-semibold text-[#E50914] hover:underline"
                 >
-                  Download Android APK (v8.0)
+                  Download Android APK (v8.2)
                 </a>
               </div>
             </div>
@@ -326,6 +343,55 @@ export function App() {
               />
             )}
           </AnimatePresence>
+
+          {kidsExitOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (kidsPinInput.trim() === getProfilePin()) {
+                    setKidsExitOpen(false);
+                    setProfile(null);
+                  } else {
+                    setKidsPinError("Incorrect PIN");
+                    setKidsPinInput("");
+                  }
+                }}
+                className="w-full max-w-xs rounded-[4px] border border-white/20 bg-[#181818] p-6"
+              >
+                <h2 className="mb-3 text-base font-bold text-white">Enter PIN to Exit Kids</h2>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={6}
+                  autoFocus
+                  value={kidsPinInput}
+                  onChange={(e) => setKidsPinInput(e.target.value)}
+                  placeholder="PIN"
+                  className="mb-3 w-full rounded-[4px] border border-white/25 bg-[#141414] px-3 py-2 text-center text-base font-bold tracking-[0.25em] text-white focus:border-white focus:outline-none"
+                />
+                {kidsPinError && <p className="mb-2 text-xs font-semibold text-[#E50914]">{kidsPinError}</p>}
+                {kidsPinHint && !kidsPinError && (
+                  <p className="mb-2 text-xs text-[#808080]">Default PIN: 1234</p>
+                )}
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setKidsExitOpen(false)}
+                    className="rounded-[4px] border border-white/20 px-3 py-1.5 text-xs text-[#D2D2D2]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="rounded-[4px] bg-[#E50914] px-4 py-1.5 text-xs font-bold text-white"
+                  >
+                    Unlock
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
         </>
       )}
     </div>

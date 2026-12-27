@@ -89,6 +89,7 @@ fun HlsPlayerScreen(
     channel: Channel,
     channels: List<Channel>,
     initialAspectMode: Int,
+    autoSkipDeadOnZap: Boolean,
     onClose: () -> Unit,
     onSelectChannel: (Channel) -> Unit,
     onEnterPip: () -> Unit,
@@ -106,6 +107,16 @@ fun HlsPlayerScreen(
     var qualityMenuOpen by remember { mutableStateOf(false) }
     var selectedQuality by remember { mutableStateOf("Auto") }
     var retryNonce by remember { mutableIntStateOf(0) }
+    var lastZapDelta by remember { mutableIntStateOf(0) }
+    var autoSkippedCount by remember { mutableIntStateOf(0) }
+
+    val currentIdx = channels.indexOfFirst { it.id == channel.id }.coerceAtLeast(0)
+    fun zap(delta: Int) {
+        if (channels.isEmpty()) return
+        lastZapDelta = delta
+        val next = (currentIdx + delta + channels.size) % channels.size
+        onSelectChannel(channels[next])
+    }
 
     val exoPlayer = remember {
         ExoPlayer.Builder(context).build().apply {
@@ -162,8 +173,13 @@ fun HlsPlayerScreen(
 
             override fun onPlayerError(error: PlaybackException) {
                 isBuffering = false
-                errorMsg = "Signal lost or stream unreachable"
                 onStreamFailed(channel.streamUrl)
+                if (autoSkipDeadOnZap && lastZapDelta != 0 && autoSkippedCount < 5 && channels.size > 1) {
+                    autoSkippedCount++
+                    zap(lastZapDelta)
+                } else {
+                    errorMsg = "Signal lost or stream unreachable"
+                }
             }
         }
         exoPlayer.addListener(listener)
@@ -186,13 +202,6 @@ fun HlsPlayerScreen(
             delay(3500)
             hudVisible = false
         }
-    }
-
-    val currentIdx = channels.indexOfFirst { it.id == channel.id }.coerceAtLeast(0)
-    fun zap(delta: Int) {
-        if (channels.isEmpty()) return
-        val next = (currentIdx + delta + channels.size) % channels.size
-        onSelectChannel(channels[next])
     }
 
     val resizeMode = when (aspectMode) {

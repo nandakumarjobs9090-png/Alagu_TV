@@ -64,6 +64,9 @@ interface ProfileDao {
 
     @Query("DELETE FROM profiles WHERE id = :id AND isCustom = 1")
     suspend fun deleteCustom(id: String)
+
+    @Query("DELETE FROM profiles WHERE id = 'grandparents'")
+    suspend fun removeLegacyGrandparents()
 }
 
 @Dao

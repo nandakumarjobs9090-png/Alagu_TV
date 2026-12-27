@@ -4,6 +4,7 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +41,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +50,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -302,6 +307,11 @@ fun SettingsScreen(
                 }
             }
             item {
+                SettingRow("Auto-Play Last Channel", "Resume last watched channel on TV launch", if (settings.autoPlayLastChannel) "ON" else "OFF") {
+                    scope.launch { settingsStore.toggleAutoPlayLast() }
+                }
+            }
+            item {
                 SettingRow("Send to TV (Wi-Fi NSD)", "Allow phone & TV discovery on same Wi-Fi", if (settings.nsdEnabled) "ON" else "OFF") {
                     scope.launch { settingsStore.toggleNsd() }
                 }
@@ -309,7 +319,7 @@ fun SettingsScreen(
 
             item { SettingSection("Family & Profiles") }
             item {
-                SettingRow("Change Profile PIN", "Used for PIN-locked profiles & settings", "••••") {
+                SettingRow("Change Profile PIN", "Used when exiting Kids mode", "••••") {
                     newPinInput = ""
                     pinDialogOpen = true
                 }
@@ -317,8 +327,8 @@ fun SettingsScreen(
             item {
                 SettingRow("Startup Screen", "Default profile on app launch", settings.startupProfileId.uppercase()) {
                     val next = when (settings.startupProfileId) {
-                        "ask" -> "adults"
-                        "adults" -> "grandparents"
+                        "ask" -> "home"
+                        "home" -> "adults"
                         else -> "ask"
                     }
                     scope.launch { settingsStore.updateStartupProfile(next) }
@@ -456,11 +466,17 @@ private fun SettingSection(title: String) {
 
 @Composable
 private fun SettingRow(title: String, subtitle: String, value: String, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(4.dp))
-            .background(AlaguColors.SurfaceElevated)
+            .background(if (focused) Color(0xFF282828) else AlaguColors.SurfaceElevated)
+            .border(
+                BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color.White else AlaguColors.BorderSubtle),
+                RoundedCornerShape(4.dp)
+            )
+            .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -468,9 +484,9 @@ private fun SettingRow(title: String, subtitle: String, value: String, onClick: 
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(title, fontFamily = AlaguSans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White)
-            Text(subtitle, fontFamily = AlaguSans, fontSize = 12.sp, color = AlaguColors.TextMuted)
+            Text(subtitle, fontFamily = AlaguSans, fontSize = 12.sp, color = if (focused) AlaguColors.TextSecondary else AlaguColors.TextMuted)
         }
-        Text(value, fontFamily = AlaguSans, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = AlaguColors.TextSecondary)
+        Text(value, fontFamily = AlaguSans, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (focused) Color.White else AlaguColors.TextSecondary)
     }
 }
 
@@ -480,6 +496,11 @@ fun SourcePickerDialog(
     onDismiss: () -> Unit,
     onSelectSource: (PlaylistSource) -> Unit
 ) {
+    val initialFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        runCatching { initialFocus.requestFocus() }
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = AlaguColors.SurfaceElevated,
@@ -491,11 +512,25 @@ fun SourcePickerDialog(
             ) {
                 item { SettingSection("By Country") }
                 items(PlaylistCatalog.countrySources) { src ->
-                    SourceRow(src, src.id == activeSourceId) { onSelectSource(src) }
+                    val isSelected = src.id == activeSourceId
+                    val isFirstFallback = src.id == PlaylistCatalog.countrySources.first().id &&
+                        PlaylistCatalog.allSources.none { it.id == activeSourceId }
+                    SourceRow(
+                        source = src,
+                        selected = isSelected,
+                        modifier = if (isSelected || isFirstFallback) Modifier.focusRequester(initialFocus) else Modifier,
+                        onClick = { onSelectSource(src) }
+                    )
                 }
                 item { SettingSection("By Language") }
                 items(PlaylistCatalog.languageSources) { src ->
-                    SourceRow(src, src.id == activeSourceId) { onSelectSource(src) }
+                    val isSelected = src.id == activeSourceId
+                    SourceRow(
+                        source = src,
+                        selected = isSelected,
+                        modifier = if (isSelected) Modifier.focusRequester(initialFocus) else Modifier,
+                        onClick = { onSelectSource(src) }
+                    )
                 }
             }
         },
@@ -506,12 +541,29 @@ fun SourcePickerDialog(
 }
 
 @Composable
-private fun SourceRow(source: PlaylistSource, selected: Boolean, onClick: () -> Unit) {
+private fun SourceRow(
+    source: PlaylistSource,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(4.dp))
-            .background(if (selected) Color(0x33E50914) else AlaguColors.Obsidian)
+            .background(
+                when {
+                    focused -> Color(0xFF2B2B2B)
+                    selected -> Color(0x33E50914)
+                    else -> AlaguColors.Obsidian
+                }
+            )
+            .border(
+                BorderStroke(if (focused) 2.dp else 1.dp, if (focused) Color.White else Color.Transparent),
+                RoundedCornerShape(4.dp)
+            )
+            .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,

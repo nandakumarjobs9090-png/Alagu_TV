@@ -63,6 +63,12 @@ class AlaguViewModel(application: Application) : AndroidViewModel(application) {
     private val _playingChannel = MutableStateFlow<Channel?>(null)
     val playingChannel: StateFlow<Channel?> = _playingChannel
 
+    private val _lastWatchedChannelId = MutableStateFlow<String?>(null)
+    val lastWatchedChannelId: StateFlow<String?> = _lastWatchedChannelId
+
+    private val _searchTrigger = MutableStateFlow(0)
+    val searchTrigger: StateFlow<Int> = _searchTrigger
+
     private val _guideChannel = MutableStateFlow<Channel?>(null)
     val guideChannel: StateFlow<Channel?> = _guideChannel
 
@@ -156,23 +162,39 @@ class AlaguViewModel(application: Application) : AndroidViewModel(application) {
 
             if (cfg.startupProfileId != "ask") {
                 val all = profileDao.observeAll().first()
-                all.find { it.id == cfg.startupProfileId && !it.pinProtected }?.let {
+                all.find { it.id == cfg.startupProfileId }?.let {
                     selectProfile(it)
+                }
+            }
+
+            // Auto-check & auto-download update on launch (especially for Android TV)
+            launch {
+                val info = OtaUpdater.checkForUpdate()
+                if (info != null) {
+                    installUpdate(info)
+                }
+            }
+
+            // Optional: auto-resume last watched channel on launch
+            if (cfg.autoPlayLastChannel) {
+                val recent = libraryDao.observeRecent().first().firstOrNull()
+                if (recent != null) {
+                    val ch = visibleChannels.first { it.isNotEmpty() }.find { it.streamUrl == recent.streamUrl }
+                    if (ch != null) playChannel(ch)
                 }
             }
         }
     }
 
     private suspend fun seedDefaultProfiles() {
-        if (profileDao.count() == 0) {
-            profileDao.insertAll(
-                listOf(
-                    ProfileEntity("grandparents", "Grandparents", "#E50914", isKids = false, pinProtected = true, isCustom = false),
-                    ProfileEntity("kids", "Kids", "#46D369", isKids = true, pinProtected = true, isCustom = false),
-                    ProfileEntity("adults", "Adults", "#1D4ED8", isKids = false, pinProtected = false, isCustom = false)
-                )
+        profileDao.removeLegacyGrandparents()
+        profileDao.insertAll(
+            listOf(
+                ProfileEntity("home", "Home", "#E50914", isKids = false, pinProtected = false, isCustom = false),
+                ProfileEntity("kids", "Kids", "#46D369", isKids = true, pinProtected = false, isCustom = false),
+                ProfileEntity("adults", "Adults", "#1D4ED8", isKids = false, pinProtected = false, isCustom = false)
             )
-        }
+        )
     }
 
     fun finishIntro() {
@@ -259,8 +281,13 @@ class AlaguViewModel(application: Application) : AndroidViewModel(application) {
         _searchQuery.value = q
     }
 
+    fun triggerSearch() {
+        _searchTrigger.value++
+    }
+
     fun playChannel(ch: Channel) {
         _guideChannel.value = null
+        _lastWatchedChannelId.value = ch.id
         _playingChannel.value = ch
         viewModelScope.launch {
             libraryDao.upsertRecent(

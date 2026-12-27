@@ -48,6 +48,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,6 +56,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -88,6 +91,9 @@ fun AdaptiveHomeScreen(
     settings: AppSettings,
     isLoading: Boolean,
     loadError: String?,
+    lastWatchedChannelId: String?,
+    isPlayerOpen: Boolean,
+    searchTrigger: Int,
     onSelectTab: (MainTab) -> Unit,
     onSelectCategory: (String) -> Unit,
     onSearchChange: (String) -> Unit,
@@ -99,6 +105,19 @@ fun AdaptiveHomeScreen(
     onSwitchProfile: () -> Unit
 ) {
     var searchOpen by remember { mutableStateOf(false) }
+    val lastCardFocus = remember { FocusRequester() }
+    var wasPlayerOpen by remember { mutableStateOf(isPlayerOpen) }
+
+    LaunchedEffect(searchTrigger) {
+        if (searchTrigger > 0) searchOpen = true
+    }
+
+    LaunchedEffect(isPlayerOpen) {
+        if (wasPlayerOpen && !isPlayerOpen && lastWatchedChannelId != null) {
+            runCatching { lastCardFocus.requestFocus() }
+        }
+        wasPlayerOpen = isPlayerOpen
+    }
 
     val recentChannels = remember(recentWatches, channels) {
         recentWatches.mapNotNull { r -> channels.find { it.streamUrl == r.streamUrl } }
@@ -441,11 +460,13 @@ fun AdaptiveHomeScreen(
                             items = filteredChannels,
                             key = { ch -> "grid_${ch.id}" }
                         ) { ch ->
+                            val isLast = ch.id == lastWatchedChannelId
                             Box(modifier = Modifier.padding(horizontal = if (isTv) 6.dp else 4.dp)) {
                                 ChannelGridCard(
                                     channel = ch,
                                     textSp = settings.cardTextSp,
-                                    onClick = { onWatchLive(ch) }
+                                    onClick = { onWatchLive(ch) },
+                                    modifier = if (isLast) Modifier.focusRequester(lastCardFocus) else Modifier
                                 )
                             }
                         }

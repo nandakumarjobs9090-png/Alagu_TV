@@ -37,12 +37,12 @@ export interface HouseholdProfile {
 
 export const DEFAULT_PROFILES: HouseholdProfile[] = [
   {
-    id: "grandparents",
-    name: "Grandparents",
+    id: "home",
+    name: "Home",
     avatarBg: "#E50914",
-    initial: "G",
+    initial: "H",
     defaultCategory: "All Channels",
-    pinProtected: true,
+    pinProtected: false,
   },
   {
     id: "kids",
@@ -51,7 +51,7 @@ export const DEFAULT_PROFILES: HouseholdProfile[] = [
     initial: "K",
     defaultCategory: "Kids",
     isKids: true,
-    pinProtected: true,
+    pinProtected: false,
   },
   {
     id: "adults",
