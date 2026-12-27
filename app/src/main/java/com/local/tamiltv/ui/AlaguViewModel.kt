@@ -331,7 +331,7 @@ class AlaguViewModel(application: Application) : AndroidViewModel(application) {
             if (info != null) {
                 _updateAvailable.value = info
             } else {
-                Toast.makeText(getApplication(), "You're on the latest v8.0", Toast.LENGTH_SHORT).show()
+                Toast.makeText(getApplication(), "You're on the latest v${com.local.tamiltv.BuildConfig.VERSION_NAME}", Toast.LENGTH_SHORT).show()
             }
         }
     }

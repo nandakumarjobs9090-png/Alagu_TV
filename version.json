@@ -1,6 +1,6 @@
 {
-  "versionCode": 25,
-  "versionName": "8.0",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.0/Alagu-TV-v8.0.apk",
-  "notes": "v8.0: Full Kotlin + Jetpack Compose rebuild for Android TV, Tablet & Phone, Netflix-style A ribbon logo, Add Profile + PIN lock, Vertical Channel Grid, Top 10 Recently Watched, Send to TV (Wi-Fi NSD), and offline AudioTrack startup chime."
+  "versionCode": 26,
+  "versionName": "8.1",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.1/Alagu-TV-v8.1.apk",
+  "notes": "v8.1: Fixed TV screensaver during playback, preserved category/scroll position on Back, added AKIVA TV D-Pad remote controls, and added MPEG-DASH (.mpd) support for Vijay Takkar and other DASH channels."
 }

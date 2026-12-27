@@ -7,11 +7,14 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Rational
 import android.view.KeyEvent
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -19,11 +22,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import com.local.tamiltv.theme.AlaguColors
@@ -75,6 +80,17 @@ class MainActivity : ComponentActivity() {
             var sourcePickerOpen by remember { mutableStateOf(false) }
             var sendToTvOpen by remember { mutableStateOf(false) }
 
+            DisposableEffect(playingChannel != null) {
+                if (playingChannel != null) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+                onDispose {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+            }
+
             AlaguTheme {
                 when {
                     !introDone -> {
@@ -91,23 +107,6 @@ class MainActivity : ComponentActivity() {
                                 vm.addCustomProfile(name, hex, kids, pinLock)
                             },
                             onDeleteCustomProfile = { vm.deleteCustomProfile(it) }
-                        )
-                    }
-
-                    playingChannel != null -> {
-                        BackHandler { vm.closePlayer() }
-                        HlsPlayerScreen(
-                            channel = playingChannel!!,
-                            channels = channels,
-                            initialAspectMode = settings.aspectMode,
-                            onClose = { vm.closePlayer() },
-                            onSelectChannel = { vm.playChannel(it) },
-                            onEnterPip = { enterPipIfPossible() },
-                            onOpenSendToTv = {
-                                vm.nsdManager.startDiscovery()
-                                sendToTvOpen = true
-                            },
-                            onStreamFailed = { vm.markDead(it) }
                         )
                     }
 
@@ -129,33 +128,52 @@ class MainActivity : ComponentActivity() {
                     }
 
                     else -> {
-                        AdaptiveHomeScreen(
-                            isTv = isTv,
-                            widthSizeClass = windowSize.widthSizeClass,
-                            profile = activeProfile!!,
-                            activeTab = activeTab,
-                            activeCategory = activeCategory,
-                            searchQuery = searchQuery,
-                            channels = channels,
-                            recentWatches = recentWatches,
-                            favoriteUrls = favoriteUrls,
-                            currentSource = vm.currentSource(),
-                            settings = settings,
-                            isLoading = isLoading,
-                            loadError = loadError,
-                            onSelectTab = { vm.setTab(it) },
-                            onSelectCategory = { vm.setCategory(it) },
-                            onSearchChange = { vm.setSearchQuery(it) },
-                            onWatchLive = { vm.playChannel(it) },
-                            onOpenGuide = { vm.openGuide(it) },
-                            onOpenSourcePicker = { sourcePickerOpen = true },
-                            onOpenSendToTv = {
-                                vm.nsdManager.startDiscovery()
-                                sendToTvOpen = true
-                            },
-                            onOpenSettings = { vm.openSettings(true) },
-                            onSwitchProfile = { vm.switchProfile() }
-                        )
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            AdaptiveHomeScreen(
+                                isTv = isTv,
+                                widthSizeClass = windowSize.widthSizeClass,
+                                profile = activeProfile!!,
+                                activeTab = activeTab,
+                                activeCategory = activeCategory,
+                                searchQuery = searchQuery,
+                                channels = channels,
+                                recentWatches = recentWatches,
+                                favoriteUrls = favoriteUrls,
+                                currentSource = vm.currentSource(),
+                                settings = settings,
+                                isLoading = isLoading,
+                                loadError = loadError,
+                                onSelectTab = { vm.setTab(it) },
+                                onSelectCategory = { vm.setCategory(it) },
+                                onSearchChange = { vm.setSearchQuery(it) },
+                                onWatchLive = { vm.playChannel(it) },
+                                onOpenGuide = { vm.openGuide(it) },
+                                onOpenSourcePicker = { sourcePickerOpen = true },
+                                onOpenSendToTv = {
+                                    vm.nsdManager.startDiscovery()
+                                    sendToTvOpen = true
+                                },
+                                onOpenSettings = { vm.openSettings(true) },
+                                onSwitchProfile = { vm.switchProfile() }
+                            )
+
+                            playingChannel?.let { currentPlaying ->
+                                BackHandler { vm.closePlayer() }
+                                HlsPlayerScreen(
+                                    channel = currentPlaying,
+                                    channels = channels,
+                                    initialAspectMode = settings.aspectMode,
+                                    onClose = { vm.closePlayer() },
+                                    onSelectChannel = { vm.playChannel(it) },
+                                    onEnterPip = { enterPipIfPossible() },
+                                    onOpenSendToTv = {
+                                        vm.nsdManager.startDiscovery()
+                                        sendToTvOpen = true
+                                    },
+                                    onStreamFailed = { vm.markDead(it) }
+                                )
+                            }
+                        }
                     }
                 }
 

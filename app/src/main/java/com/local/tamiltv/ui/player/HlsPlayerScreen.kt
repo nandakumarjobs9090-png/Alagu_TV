@@ -1,5 +1,6 @@
 package com.local.tamiltv.ui.player
 
+import android.view.KeyEvent
 import android.view.ViewGroup
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
@@ -8,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +33,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
@@ -55,7 +56,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,6 +74,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.dash.DashMediaSource
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
@@ -89,6 +96,7 @@ fun HlsPlayerScreen(
     onStreamFailed: (String) -> Unit
 ) {
     val context = LocalContext.current
+    val rootFocus = remember { FocusRequester() }
     var hudVisible by remember { mutableStateOf(true) }
     var drawerOpen by remember { mutableStateOf(false) }
     var isPlaying by remember { mutableStateOf(true) }
@@ -108,18 +116,38 @@ fun HlsPlayerScreen(
     LaunchedEffect(channel.streamUrl, retryNonce) {
         errorMsg = null
         isBuffering = true
-        val dataSourceFactory = DefaultHttpDataSource.Factory()
-            .setUserAgent("AlaguCloudTV/8.0")
-            .setAllowCrossProtocolRedirects(true)
-        val mediaItem = MediaItem.fromUri(channel.streamUrl)
-        if (channel.streamUrl.contains(".m3u8", ignoreCase = true)) {
-            val hls = HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
-            exoPlayer.setMediaSource(hls)
-        } else {
-            exoPlayer.setMediaItem(mediaItem)
+        try {
+            val url = channel.streamUrl.trim()
+            if (!url.startsWith("http://", ignoreCase = true) &&
+                !url.startsWith("https://", ignoreCase = true)
+            ) {
+                isBuffering = false
+                errorMsg = "Unsupported stream protocol"
+                return@LaunchedEffect
+            }
+            val dataSourceFactory = DefaultHttpDataSource.Factory()
+                .setUserAgent("AlaguCloudTV/8.1")
+                .setAllowCrossProtocolRedirects(true)
+            val mediaItem = MediaItem.fromUri(url)
+            when {
+                url.contains(".mpd", ignoreCase = true) -> {
+                    val dash = DashMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
+                    exoPlayer.setMediaSource(dash)
+                }
+                url.contains(".m3u8", ignoreCase = true) -> {
+                    val hls = HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
+                    exoPlayer.setMediaSource(hls)
+                }
+                else -> {
+                    exoPlayer.setMediaItem(mediaItem)
+                }
+            }
+            exoPlayer.prepare()
+            exoPlayer.playWhenReady = true
+        } catch (_: Throwable) {
+            isBuffering = false
+            errorMsg = "Stream unavailable or unsupported"
         }
-        exoPlayer.prepare()
-        exoPlayer.playWhenReady = true
     }
 
     DisposableEffect(exoPlayer) {
@@ -145,10 +173,17 @@ fun HlsPlayerScreen(
         }
     }
 
-    // 3s auto-hide HUD
+    // Keep D-Pad focus on player root when HUD & Drawer are hidden
+    LaunchedEffect(hudVisible, drawerOpen) {
+        if (!hudVisible && !drawerOpen) {
+            runCatching { rootFocus.requestFocus() }
+        }
+    }
+
+    // 3.5s auto-hide HUD
     LaunchedEffect(hudVisible, drawerOpen, isPlaying) {
         if (hudVisible && !drawerOpen && isPlaying) {
-            delay(3200)
+            delay(3500)
             hudVisible = false
         }
     }
@@ -175,6 +210,70 @@ fun HlsPlayerScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
+            .focusRequester(rootFocus)
+            .focusable()
+            .onPreviewKeyEvent { keyEvent ->
+                if (keyEvent.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                when (keyEvent.nativeKeyEvent.keyCode) {
+                    KeyEvent.KEYCODE_BACK -> {
+                        when {
+                            drawerOpen -> { drawerOpen = false; true }
+                            hudVisible -> { hudVisible = false; true }
+                            else -> { onClose(); true }
+                        }
+                    }
+                    KeyEvent.KEYCODE_TV,
+                    KeyEvent.KEYCODE_GUIDE,
+                    KeyEvent.KEYCODE_MENU -> {
+                        drawerOpen = !drawerOpen
+                        true
+                    }
+                    KeyEvent.KEYCODE_DPAD_CENTER,
+                    KeyEvent.KEYCODE_ENTER -> {
+                        if (!hudVisible && !drawerOpen) {
+                            hudVisible = true
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    KeyEvent.KEYCODE_DPAD_UP,
+                    KeyEvent.KEYCODE_CHANNEL_UP -> {
+                        if (!hudVisible && !drawerOpen) {
+                            zap(-1)
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    KeyEvent.KEYCODE_DPAD_DOWN,
+                    KeyEvent.KEYCODE_CHANNEL_DOWN -> {
+                        if (!hudVisible && !drawerOpen) {
+                            zap(1)
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                        if (!hudVisible && !drawerOpen) {
+                            drawerOpen = true
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    KeyEvent.KEYCODE_DPAD_LEFT -> {
+                        if (!hudVisible && !drawerOpen) {
+                            hudVisible = true
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    else -> false
+                }
+            }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
@@ -186,6 +285,7 @@ fun HlsPlayerScreen(
             factory = { ctx ->
                 PlayerView(ctx).apply {
                     useController = false
+                    keepScreenOn = true
                     layoutParams = ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT
@@ -194,6 +294,7 @@ fun HlsPlayerScreen(
                 }
             },
             update = { view ->
+                view.keepScreenOn = true
                 view.resizeMode = resizeMode
             },
             modifier = Modifier.fillMaxSize()
@@ -264,7 +365,6 @@ fun HlsPlayerScreen(
                     .background(Color(0x66000000))
                     .padding(16.dp)
             ) {
-                // Top Bar
                 Row(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
@@ -306,7 +406,6 @@ fun HlsPlayerScreen(
                     }
                 }
 
-                // Bottom Controls
                 Row(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
