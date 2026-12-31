@@ -35,23 +35,23 @@ One **universal APK (~4.3 MB)** built with **Kotlin + Jetpack Compose + Media3**
 
 ---
 
-## Live Screenshots & Animation (`v8.4`)
+## Live Screenshots & Animation (`v8.8` — Real Web App)
 
 <div align="center">
 
-<img src="docs/screenshots/alagu-tv-demo.gif" alt="Alagu Cloud TV v8.4 Animated Walkthrough" width="760"/>
+<img src="docs/screenshots/alagu-tv-demo.gif" alt="Alagu Cloud TV Live Web Walkthrough" width="760"/>
 
-### Android TV (`1920×1080`)
+### Desktop Web (`1440×900`)
 
-| Brand Intro (`A` Ribbon) | TV Home & Vertical Grid | Media3 Player HUD |
+| Profile Gate (`+ Add Profile`) | Home & Hero Billboard | Top 10 & Vertical Channel Grid |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/tv-1-intro.png" alt="Alagu Cloud TV Intro" width="280"/> | <img src="docs/screenshots/tv-2-home.png" alt="Alagu Cloud TV Home" width="280"/> | <img src="docs/screenshots/tv-3-player.png" alt="Alagu Cloud TV Player" width="280"/> |
+| <img src="docs/screenshots/web-profiles.png" alt="Web Profile Gate" width="280"/> | <img src="docs/screenshots/web-home-hero.png" alt="Web Home Hero" width="280"/> | <img src="docs/screenshots/web-home-grid.png" alt="Web Channel Grid" width="280"/> |
 
-### Android Mobile (`Portrait`)
+### Mobile Web (`390×844`)
 
-| Profile Gate (`+ Add Profile`) | Mobile Home & Grid |
+| Mobile Home & Hero | Mobile Top 10 & 2-Column Grid |
 | :---: | :---: |
-| <img src="docs/screenshots/phone-1-profiles.png" alt="Mobile Profiles" width="220"/> | <img src="docs/screenshots/phone-2-home.png" alt="Mobile Home" width="220"/> |
+| <img src="docs/screenshots/web-mobile-hero.png" alt="Mobile Home Hero" width="220"/> | <img src="docs/screenshots/web-mobile-grid.png" alt="Mobile Channel Grid" width="220"/> |
 
 </div>
 
