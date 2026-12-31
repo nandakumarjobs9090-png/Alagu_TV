@@ -18,8 +18,8 @@ android {
         applicationId = "com.local.tamiltv"
         minSdk = 26
         targetSdk = 34
-        versionCode = 30
-        versionName = "8.5"
+        versionCode = 31
+        versionName = "8.6"
     }
 
     signingConfigs {

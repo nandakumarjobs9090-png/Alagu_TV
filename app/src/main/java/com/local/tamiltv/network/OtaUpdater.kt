@@ -102,7 +102,8 @@ object OtaUpdater {
                     return@withContext UpdateInstallResult.NeedsInstallPermission
                 }
 
-                val outFile = File(context.cacheDir, "Alagu-TV-update.apk")
+                val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
+                val outFile = File(updatesDir, "Alagu-TV-update.apk")
                 if (outFile.exists()) outFile.delete()
 
                 val conn = openWithRedirects(apkUrl)
