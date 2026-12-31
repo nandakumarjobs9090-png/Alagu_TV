@@ -196,10 +196,13 @@ class MainActivity : ComponentActivity() {
                                 HlsPlayerScreen(
                                     channel = currentPlaying,
                                     channels = channels,
+                                    isTv = isTv,
+                                    isFavorite = currentPlaying.streamUrl in favoriteUrls,
                                     initialAspectMode = settings.aspectMode,
                                     autoSkipDeadOnZap = settings.autoHideDead,
                                     onClose = { vm.closePlayer() },
                                     onSelectChannel = { vm.playChannel(it) },
+                                    onToggleFavorite = { vm.toggleFavorite(it) },
                                     onEnterPip = { enterPipIfPossible() },
                                     onOpenSendToTv = {
                                         vm.nsdManager.startDiscovery()
