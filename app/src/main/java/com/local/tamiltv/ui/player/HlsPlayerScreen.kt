@@ -2,6 +2,7 @@ package com.local.tamiltv.ui.player
 
 import android.app.Activity
 import android.content.Context
+import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.net.Uri
 import android.view.KeyEvent
@@ -444,6 +445,18 @@ fun HlsPlayerScreen(
         }
     }
 
+    DisposableEffect(Unit) {
+        val prevOrientation = activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        if (!isTv) {
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        }
+        onDispose {
+            if (!isTv) {
+                activity?.requestedOrientation = prevOrientation
+            }
+        }
+    }
+
     val resizeMode = when (aspectMode) {
         1 -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
         2 -> AspectRatioFrameLayout.RESIZE_MODE_FILL
@@ -790,14 +803,6 @@ fun HlsPlayerScreen(
                             }
                         )
                         TvFocusIconButton(
-                            icon = Icons.Default.Settings,
-                            contentDescription = "PiP",
-                            onClick = {
-                                hudActivityTick++
-                                onEnterPip()
-                            }
-                        )
-                        TvFocusIconButton(
                             icon = Icons.Default.Menu,
                             contentDescription = "Channels",
                             onClick = {
@@ -866,13 +871,6 @@ fun HlsPlayerScreen(
                             onClick = {
                                 hudActivityTick++
                                 cycleSleepTimer()
-                            }
-                        )
-                        TvFocusTextButton(
-                            text = "Tracks",
-                            onClick = {
-                                hudActivityTick++
-                                tracksDialogOpen = true
                             }
                         )
                         TvFocusTextButton(
@@ -1137,6 +1135,8 @@ private fun TvFocusTextButton(
             fontFamily = AlaguSans,
             fontWeight = FontWeight.Bold,
             fontSize = 11.sp,
+            maxLines = 1,
+            softWrap = false,
             color = if (focused) Color.Black else Color.White
         )
     }

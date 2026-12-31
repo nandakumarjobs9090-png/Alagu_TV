@@ -1,6 +1,6 @@
 {
-  "versionCode": 32,
-  "versionName": "8.7",
-  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.7/Alagu-TV-v8.7.apk",
-  "notes": "v8.7: Pro Media3 player upgrade — Audio/CC track selector, Mute/Volume/Brightness controls & phone swipe gestures, Sleep Timer with countdown, Favorite button, Stream Stats overlay, silent Auto-Reconnect (3x), phone Touch Screen Lock, and SmoothStreaming + RTSP support."
+  "versionCode": 33,
+  "versionName": "8.8",
+  "apkUrl": "https://github.com/nandakumarjobs9090-png/Alagu_TV/releases/download/v8.8/Alagu-TV-v8.8.apk",
+  "notes": "v8.8: Auto-rotate video player to landscape on phones/tablets, removed Settings & Tracks buttons for a cleaner HUD, and locked single-line button labels."
 }
